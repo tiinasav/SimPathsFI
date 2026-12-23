@@ -1,7 +1,7 @@
 # SimPathsFI
 
 > [!IMPORTANT]
-> **Preliminary version. The update work continues in January 2027.**
+> **Under construction: this is a preliminary version. The update work continues in January 2027.**
 >
 > - This branch, `fi-preliminary`, is a first public snapshot of the Finnish adaptation. It is built on SimPathsEU commit `e36727f` (13 May 2026).
 > - It does not yet include SimPathsEU's later changes. Merging them, with the Java changes the merge needs, is planned for January 2027.
@@ -10,7 +10,7 @@
 > - The development history before this snapshot is kept in a private archive. The public change log, [CHANGES_TO_CODE.md](CHANGES_TO_CODE.md), starts from this snapshot.
 > - FI's working documentation (the regression review and the figures in `documentation/`, and the tools in `tools/figures/` that build the figures), side analyses (`analysis/`), some reference files and 16 diagnostic and helper scripts are also kept in the private archive for now. Code comments that mention them point there. The documents mark the scripts "not in the preliminary version"; they are reviewed in January 2027.
 >
-> *Alustava versio. Päivitystyö jatkuu tammikuussa 2027.*
+> *Keskeneräinen, alustava versio. Päivitystyö jatkuu tammikuussa 2027.*
 
 SimPathsFI is the Finnish adaptation of the [SimPathsEU](https://github.com/simpaths/SimPathsEU) model. The project started on 4 June 2026. The model is built on the JAS-mine simulation platform and projects life course events of individuals and households (career, family, health, finances).
 

@@ -6,6 +6,14 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1070)
+
+**README: alun huomautus sanoo myös "Under construction" (käyttäjän kysymys 23.12.2026).**
+
+- Huomautuslaatikko otsikon alla alkaa nyt "**Under construction: this is a preliminary version. The update work continues in January 2027.**" Suomenkielinen rivi on "*Keskeneräinen, alustava versio. Päivitystyö jatkuu tammikuussa 2027.*"
+
+---
+
 ## 2026-12-23 (1069)
 
 **Kehityshaara ja avoimet haarat: ohjeet `CLAUDE.md`:hen (käyttäjän päätös 23.12.2026).**
