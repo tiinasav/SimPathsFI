@@ -65,7 +65,7 @@ Tutkitaan ennen validoinnin toteutusta (ks. validointisuunnitelma, vaihe 0).
 
 Hot deck -palkka ei riipu henkilön tunneista eikä muista selittäjistä. Se voi siksi kasvattaa sigmaa ja heikentää osa-aika- ja pitkien tuntien kertoimia. Tämä kytkeytyy alimman desiilin ja pt/ot-erojen ongelmaan.
 
-- **Seuraava askel:** testiversio, joka estimoi vain havaituilla palkoilla (täydennetyt jätetään pois molemmista vaiheista). Verrataan sigmaa, pt/ot-kertoimia ja StatFin-vertailua (`diag_08_ot_test_FI.do`). Määrät näkyvät jo testin lokissa ja raportin osiossa 2.
+- **Seuraava askel:** testiversio, joka estimoi vain havaituilla palkoilla (täydennetyt jätetään pois molemmista vaiheista). Verrataan sigmaa, pt/ot-kertoimia ja StatFin-vertailua (`diag_08_ot_test_FI.do`, ei alustavassa versiossa). Määrät näkyvät jo testin lokissa ja raportin osiossa 2.
 
 ### W1: Javan osa-aikakerroin `Pt` voi tulla palkkaan kahdesti (Java, ei korjata ilman erillistä päätöstä)
 
@@ -168,7 +168,7 @@ Soviteltu päiväraha vaikuttaa myös asumistukeen, toimeentulotukeen ja veroihi
   - Sovittelu lasketaan Statassa (`fi_ls_unemp_adj.ado`). 17 tunnin rivien ansio- ja peruspäivärahan saantikuukaudet kerrotaan soviteltavalla osuudella.
   - EUROMOD laskee etuuden (`bunct_s`, `bunnc_s`) toisessa ajossa näillä kuukausilla.
   - Asumistuki, toimeentulotuki ja verot lasketaan simuloiduista määristä, joten soviteltu etuus vaikuttaa niihin jo nyt. EUROMODin summat ovat vuoden keskiarvoja, ja kuukausien skaalaus antaa saman keskiarvon kuin soviteltu etuus koko vuodelta.
-- **Tarkistettava ennen päätöstä:** lukeeko jokin muu politiikka simuloituja saantikuukausia (`bunctmy_s`, `bunncmy_s`, `bunmtmy_s`). Jos lukee, kuukausien skaalaus näkyisi sille osa-aikaisena etuutena eikä sovitteluna. Tarkistus: `em_var_readers_FI.py --output ... bunctmy_s bunncmy_s bunmtmy_s bunmy`.
+- **Tarkistettava ennen päätöstä:** lukeeko jokin muu politiikka simuloituja saantikuukausia (`bunctmy_s`, `bunncmy_s`, `bunmtmy_s`). Jos lukee, kuukausien skaalaus näkyisi sille osa-aikaisena etuutena eikä sovitteluna. Tarkistus: `em_var_readers_FI.py --output ... bunctmy_s bunncmy_s bunmtmy_s bunmy` (skripti ei alustavassa versiossa).
 - **Työmarkkinatuki:** nyt EUROMODin tarveharkinta vähentää sitä ansioilla (75 % yli 311 €/kk) eikä sovittelun säännöllä (50 % yli suojaosan). Sama kysymys koskee tätä.
 - **Jos sovittelu viedään EUROMODiin**, sen parametrit (00A:n `ls_sov_*_YYYY`) siirtyvät malliin, ja Stata-osuus (`fi_ls_unemp_level.ado`, `fi_ls_unemp_adj.ado`, skriptien 1 ja aikuiset lapset 1 toinen EUROMOD-ajo) poistuu.
 
@@ -321,12 +321,12 @@ Repossa on useita erillisiä R-skriptejä, jotka lukevat osin samoja tiedostoja 
 
 | Skripti | Mitä tekee |
 |---|---|
-| `analysis/SimPathsR/` (R-paketti `simpathr`, merkintä 963) | lukee ajon tulos-CSV:t ja piirtää kuvia; HTML-raportti yhdestä ajosta ja usean ajon vertailu. Tehty kesäkuussa 2026, ei kokeiltu FI-ajon tuloksilla |
-| `tools/simpaths_run_diagnostics.R` | yhden ajon diagnostiikka `Person.csv`:stä ja `BenefitUnit.csv`:stä: väestön tulot ja lähdöt vuosittain, tukiyksiköiden rakenne, ikäpyramidit, ajon asetukset ja syöte-Excelit `input/FI/VERSIONS.md`:tä vasten |
+| `analysis/SimPathsR/` (R-paketti `simpathr`, merkintä 963; ei alustavassa versiossa) | lukee ajon tulos-CSV:t ja piirtää kuvia; HTML-raportti yhdestä ajosta ja usean ajon vertailu. Tehty kesäkuussa 2026, ei kokeiltu FI-ajon tuloksilla |
+| `tools/simpaths_run_diagnostics.R` (ei alustavassa versiossa) | yhden ajon diagnostiikka `Person.csv`:stä ja `BenefitUnit.csv`:stä: väestön tulot ja lähdöt vuosittain, tukiyksiköiden rakenne, ikäpyramidit, ajon asetukset ja syöte-Excelit `input/FI/VERSIONS.md`:tä vasten |
 | `tools/euromod_donor_run_FI.R` | EUROMOD-ajo donoriaineistoksi (`fi_<vuosi>_std.txt`) |
-| `tools/euromod_donor_compare_FI.R` | kahden donoriaineiston vertailu (koko vuoden kopio vs. EUROMODin oma aineisto) |
-| `input_processing/labour_supply/do-files_FI/diagnostics/ls_hours_donor_panel_compare_FI.R` | donorien viikkotunnit verrattuna paneeliin toiminta-aseman, sukupuolen ja ikäryhmän mukaan |
-| `analysis/paaasiallinen_toiminta/` | StatFin 115c -raportti (R Markdown) ja sen renderöinti väliaikaishakemistossa |
+| `tools/euromod_donor_compare_FI.R` (ei alustavassa versiossa) | kahden donoriaineiston vertailu (koko vuoden kopio vs. EUROMODin oma aineisto) |
+| `input_processing/labour_supply/do-files_FI/diagnostics/ls_hours_donor_panel_compare_FI.R` (ei alustavassa versiossa) | donorien viikkotunnit verrattuna paneeliin toiminta-aseman, sukupuolen ja ikäryhmän mukaan |
+| `analysis/paaasiallinen_toiminta/` (ei alustavassa versiossa) | StatFin 115c -raportti (R Markdown) ja sen renderöinti väliaikaishakemistossa |
 
 - **Päällekkäisyys:** `simpathr` ja `simpaths_run_diagnostics.R` lukevat molemmat ajon tulos-CSV:t. Ajon tiedostojen luku, ajon asetusten ja syöte-Excelien versioiden tarkistus sekä R Markdownin renderöinti kannattaa kirjoittaa kerran.
 - **Suunniteltavaa:**

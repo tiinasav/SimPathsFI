@@ -6,6 +6,26 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1062)
+
+**Alustavasta versiosta jätettiin pois 16 diagnostiikka- ja apuskriptiä (käyttäjän päätös 23.12.2026: "16").**
+
+- Pois jätettiin:
+  - `input_processing/`: `check_audit_fixes_FI.do`, `diag_activity_sources_FI.do`, `diag_donor_disability_FI.do` ja `diag_partner_conflict_FI.do`;
+  - `diag_retirement_2018_FI.do` (aineistonrakennus) ja `diag_08_ot_test_FI.do` (regressiot);
+  - työn tarjonnasta `test_id_match_euromod_panel_FI.do`, `em_unemp_vars_FI.py`, `em_var_readers_FI.py` ja viisi käsin ajettavaa diagnostiikkaa kansiosta `diagnostics/`;
+  - `tools/euromod_donor_compare_FI.R` ja `tools/simpaths_run_diagnostics.R`.
+- Mukana pysyvät kuusi diagnostiikkaa, jotka työn tarjonnan master ajaa ja joiden tulokset 11B-raportti näyttää.
+- Tiedostot ovat yksityisessä arkistossa, eivät forkin historiassa: ne jätettiin pois jo ensimmäisestä commitista ennen puskua. Ne käydään läpi tammikuussa, ja tarpeelliset tuodaan arkistosta. Lista ja ehdotus jokaiselle on `FORK_MIGRATION.md`:ssä, kohdassa "Julkistamisen jälkeen".
+- Mikään forkin skripti ei pysähdy niiden puuttumiseen:
+  - master ajaa tunnistetestin vain, jos tiedosto on olemassa (muutos 1060);
+  - 11B näyttää puuttuvan tuloksen kohdalla huomautuksen.
+- Dokumenttien mainintoihin lisättiin "not in the preliminary version" tai "ei alustavassa versiossa": README (myös alun huomautus), `CHANGES_FI_EU.md`, `EUROMOD_FI.md`, `CLAUDE.md`, `TODO.md`, työn tarjonnan README ja `.gitignore`n kommentti. Koodin kommentteja ei muutettu.
+- `TODO.md`:n R-työkalujen taulukossa sama merkintä lisättiin myös kansion `analysis/` riveille. Kansio jäi arkistoon jo aiemmin.
+- **Tarkistus:** dokumenttien linkit toimivat. Merkinnättä jääneet maininnat ovat muutoslokissa, `FORK_MIGRATION.md`:n suunnitelmissa ja koodin kommenteissa.
+
+---
+
 ## 2026-12-23 (1061)
 
 **00A on nyt malli `00A_master_conditions_FI_template.do`. Jokainen ajaa siitä tekemäänsä omaa kopiota, jossa ovat omat polut (käyttäjän päätös 23.12.2026).**

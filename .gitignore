@@ -279,5 +279,5 @@ __pycache__/
 /input_processing/regression_estimates/FI/FI/
 /input_processing/*.html
 /input_processing/flag_descriptives.xlsx
-# Report folder of tools/simpaths_run_diagnostics.R
+# Report folder of tools/simpaths_run_diagnostics.R (not in the preliminary version)
 /reports/

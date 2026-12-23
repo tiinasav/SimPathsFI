@@ -115,6 +115,9 @@ historian julkiseksi.
      UK SimPathsin parametritiedostot `input_processing/regression_estimates/FI/reference_GB/`,
      FI:n tiedostot `documentation/`-kansiosta (upstreamin omat neljä jäivät), `tools/figures/` ja
      `analysis/`. Jos arkistosta tuodaan myöhemmin muutoksia forkkiin, nämä jätetään edelleen pois.
+   - Alustavasta versiosta jätettiin pois myös 16 diagnostiikka- ja apuskriptiä (käyttäjän
+     päätös 2026-12-23). Ne käydään läpi tammikuussa: lista ja ehdotukset ovat kohdassa
+     "Julkistamisen jälkeen".
    - Pohjan versioina pidetään 17 tiedostoa, joita FI:n kansioiden nimenmuutos muutti vain
      sivuvaikutuksena (EL:n, HU:n, IT:n ja PL:n do-tiedostot, validoinnin PL-masterit,
      integraatiotesti), sekä `pom.xml` ilman THL:n Maven-repoa (build toimii ilman sitä).
@@ -684,6 +687,36 @@ on päätetty.
       `input/FI/VERSIONS.md`:n luovutusmenettelyllä;
     - EUROMODin vuoden 2025 luovuttajat (`fi_2025_std.txt`) ovat jo
       olemassa; lisätään vuosi 2025 `EUROMODpolicySchedule.xlsx`:ään.
+- **Alustavasta versiosta pois jätetyt skriptit** (käyttäjän päätös 2026-12-23).
+  - Alustavaan versioon otettiin skriptit, joita SimPathsin ajo, aineistonrakennus,
+    regressiot, työn tarjonta tai niiden raportit tarvitsevat. Alla olevat 16 ovat
+    diagnostiikkoja ja apuskriptejä, joita mikään forkin skripti ei tarvitse.
+  - Ne ovat yksityisessä arkistossa (`tiinasav/SimPathsFIPrivate`) ja Linuxin
+    verkkokansiossa, josta `sync_to_linux.bat` ei poista mitään. Forkin historiassa niitä ei
+    ole, joten tarpeelliset tuodaan arkistosta.
+  - Arkiston versioissa polkukommentit ovat muutosta 1061 edeltäviä. `diag_activity_sources_FI.do`
+    ja `diag_retirement_2018_FI.do` mainitsevat tiedoston `simpathsfi_paths_FI.do`; vaihda
+    maininnat muotoon "YOUR OWN PATHS in 00A", kuten muutos 1061 teki muille skripteille.
+  - Forkin dokumenteissa niiden maininnoissa lukee "not in the preliminary version" tai
+    "ei alustavassa versiossa". Koodin kommentit ja 11B-raportin teksti voivat yhä mainita
+    niitä ilman merkintää.
+  - Työn tarjonnan master ajaa tunnistetestin vain, jos sen tiedosto on olemassa
+    (muutos 1060). Kuusi masterin ajamaa diagnostiikkaa ovat forkissa, koska 11B-raportti
+    näyttää niiden tulokset.
+
+  | Skripti | Mitä tekee | Ehdotus tammikuuhun |
+  |---|---|---|
+  | `input_processing/check_audit_fixes_FI.do` | Tarkistaa 21.–22.12.2026 korjaukset tallennetuista tuloksista (A1–A22) ja antaa avoimien päätösten koot (B1–B11). | Tuodaan. Statan ajotestin tarkistuslista: muutoksen 1049 korjauksia ei ole vielä ajettu. `CHANGES_FI_EU.md` viittaa siihen avoimissa päätöksissä (A21, B4, B10, B11). Voidaan poistaa, kun tarkistukset menevät läpi ja päätökset on tehty. |
+  | `input_processing/diag_donor_disability_FI.do` | Eroavatko vammaistalouksien tulot muista donoreista samassa täsmäytyssolussa; imputointikoe Javan säännöillä. | Tuodaan. Peruste Java-muutokselle (donorhaun indeksikorjaus, vammaisuus donoravaimessa) ja käsikirjoituksen liitetaulukolle "Donor disability". Upstreamin mainissa (`24236fc`) sama hakuvirhe on yhä. Päivitettävä: lukee tiedostoa `scenario_retirementAgeFixed.xlsx`, jonka upstream poisti. |
+  | `input_processing/diag_activity_sources_FI.do` | Toimintatilan lähteet `pl030`/`pl031`/`pl032` ja `rb210`/`rb211` vuosittain; Tilastokeskuksen luokittelumuutos ja työkyvyttömyysetuus. | Tuodaan, kun vuodet 2024–2025 lisätään. Muutoksen 1008 sääntö perustuu sen taulukoihin 6, 7 ja 9. |
+  | `input_processing/diag_partner_conflict_FI.do` | Kotitaloudet, joiden saman vuoden kopiot ovat eri mieltä puolisoista (21.12.2026 pysähdys 03:ssa). | Ei tuoda (ehdotus). Korjauksen jälkeen ajo eteni regressioihin asti. 01:n tunnistetarkistukset 7–8 ja 03:n oma tarkistus pysäyttävät ajon, jos tilanne toistuu. |
+  | `input_processing/labour_supply/test_id_match_euromod_panel_FI.do` | Tunnistetesti: EUROMOD-aineiston henkilöt paneelin aallolla `ls_health_panel_year`. | Käydään läpi. Ilman sitä mikään ei tarkista, että `file_input` ja `ls_health_panel_year` kuuluvat yhteen. |
+  | `input_processing/labour_supply/em_unemp_vars_FI.py`, `em_var_readers_FI.py` | Mitä muuttujia ja vakioita EUROMODin politiikat lukevat (`EUROMOD_FI.md`, kohta 9). | Käydään läpi. |
+  | `input_processing/labour_supply/do-files_FI/diagnostics/`: `ls_child_terms_L1L4_FI.do`, `ls_hours_definition_compare_FI.do`, `ls_hours_donor_panel_compare_FI.R`, `ls_selfreport_status_FI.do`, `ls_sim_benefits_by_model_FI.do` | Käsin ajettavat työn tarjonnan diagnostiikat. | Käydään läpi. |
+  | `input_processing/data_construction/FI/diag_retirement_2018_FI.do` | Onko eläkkeelle siirtymisten piikki 2018 aineistonrakennuksen tuote. | Käydään läpi. |
+  | `input_processing/regression_estimates/FI/diag_08_ot_test_FI.do` | Palkkayhtälöiden pitkien tuntien testi ja vertailu StatFinin tuntiansioihin 2021; oma raportti `wages_ot_test_FI.html`. | Käydään läpi. 00A:n globaalit `w08_sf2021_*` ovat sitä varten. |
+  | `tools/euromod_donor_compare_FI.R` | Kahden donoriaineiston vertailu. | Käydään läpi. |
+  | `tools/simpaths_run_diagnostics.R` | Yhden SimPaths-ajon diagnostiikka tulos-CSV:istä. | Käydään läpi. Lukee 00A:ta nimellä `00A_master_conditions_FI.do`, eli käyttäjän omaa kopiota. Vain se lukee ympäristömuuttujaa `SIMPATHSFI_BUILD`. |
 
 ---
 

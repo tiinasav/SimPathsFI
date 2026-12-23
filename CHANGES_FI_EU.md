@@ -66,7 +66,7 @@ scripts were not in that version. We took them later from SimPathsEU `develop`, 
   (`run_euromod_fi.py`). PL calls EUROMOD's Windows program from Stata.
 - **Health.** We take self-rated health from the SimPaths estimation panel (wave 2022).
   We link the two data sets by person id. A test script checks the link
-  (`test_id_match_euromod_panel_FI.do`).
+  (`test_id_match_euromod_panel_FI.do`, not in the preliminary version).
 - **Households without a link.** We drop the EUROMOD households that have no member in the
   panel wave (416 households in 2022).
 - **Åland.** We drop households in Åland. Åland is not one of the model's regions.
@@ -169,7 +169,7 @@ benefits are copied too, so every country has to correct them.
   their hours work the whole year or not at all, as in the hours alternatives. EUROMOD is
   run on it, and the output replaces the SimPaths tax-benefit donor files.
 - `test_id_match_euromod_panel_FI.do`: tests the id link between EUROMOD's data and the
-  panel.
+  panel. Not in the preliminary version.
 - `diagnostics/`: checks only. They do not change the results.
 - `11B_reg_labour_supply_summary_FI.do`: an HTML report on the whole pipeline.
 
@@ -303,7 +303,7 @@ SimPathsEU changed these scripts twice:
 | `02` | **Education:** where the model's prediction was missing, the person got high education | bug fix | **FI had the same bug. Fixed on 22 December 2026.** Such a person now keeps an unknown education (-9). If the person is an adult, script 03 drops the household. |
 | `02` | **Disability benefit dummy:** net benefits were never counted, because one variable was listed twice | bug fix | FI had the same bug. Fixed on 22 December 2026. No effect on results: the dummy is not used later. |
 | `02` | The widow rule reads the previous year with a time-series lag | code structure | no action. The result is the same, because the rule applies only when the previous year exists. |
-| `02` | A second hot-deck round for wages, and a check that every employed person has a wage | method | not decided. Check A21 in `input_processing/check_audit_fixes_FI.do` shows how many employed people have no wage. |
+| `02` | A second hot-deck round for wages, and a check that every employed person has a wage | method | not decided. Check A21 in `input_processing/check_audit_fixes_FI.do` (not in the preliminary version) shows how many employed people have no wage. |
 | `02` | An income total is missing when one of its parts is missing | data | no effect. FI's income parts are never missing. |
 | `02` | The interview year is set to the survey year where the two differ | data | no effect. In FI they differ only in 2006, a year FI does not use. |
 | `02` | Age: new top-coding and imputation of the oldest ages. The partner's age is rewritten to match. | data | FI has its own rules. It caps age at 80 and imputes older ages with SHARE data, with its own rules for the partners' age gap. |
@@ -351,7 +351,7 @@ earnings and hours. A run of years without a wage is filled from the nearest obs
 
 **Effect of the 22 December fixes.** They change hours, wages and education in the estimation
 panel and the starting populations. Data construction 02–05 and the regressions must be run
-again. `input_processing/check_audit_fixes_FI.do` checks the fixes (A2, A20–A22) and gives the
+again. `input_processing/check_audit_fixes_FI.do` (not in the preliminary version) checks the fixes (A2, A20–A22) and gives the
 sizes needed for three open decisions (B4, B10, B11).
 
 **Still to decide:** the changes marked "not decided" or "to check" above. Several are the same

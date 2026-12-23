@@ -8,7 +8,7 @@
 > - Estimates, input files and code are still under review and will change, so results from this version are preliminary.
 > - The fork's `main` and `develop` branches are still SimPathsEU's own.
 > - The development history before this snapshot is kept in a private archive. The public change log, [CHANGES_TO_CODE.md](CHANGES_TO_CODE.md), starts from this snapshot.
-> - FI's working documentation (the regression review and the figures in `documentation/`, and the tools in `tools/figures/` that build the figures), side analyses (`analysis/`) and some reference files are also kept in the private archive for now. Code comments that mention them point there.
+> - FI's working documentation (the regression review and the figures in `documentation/`, and the tools in `tools/figures/` that build the figures), side analyses (`analysis/`), some reference files and 16 diagnostic and helper scripts are also kept in the private archive for now. Code comments that mention them point there. The documents mark the scripts "not in the preliminary version"; they are reviewed in January 2027.
 >
 > *Alustava versio. Päivitystyö jatkuu tammikuussa 2027.*
 
@@ -210,13 +210,13 @@ The repository holds no machine-specific paths. Everyone sets their own once, in
 
 | Folder or program | Stata global (YOUR OWN PATHS in 00A) | Environment variable | Read by |
 |---|---|---|---|
-| This repository (holds `input/` and `input_processing/`) | `path_repo_FI` | `SIMPATHSFI_REPO` | 00A and the Stata scripts run after it; the R scripts in `tools/` and `ls_hours_donor_panel_compare_FI.R` |
-| Where SimPaths is built and run (holds `output/`); empty = the repository | – | `SIMPATHSFI_BUILD` | `tools/simpaths_run_diagnostics.R` |
+| This repository (holds `input/` and `input_processing/`) | `path_repo_FI` | `SIMPATHSFI_REPO` | 00A and the Stata scripts run after it; the R scripts in `tools/`; `ls_hours_donor_panel_compare_FI.R` (not in the preliminary version) |
+| Where SimPaths is built and run (holds `output/`); empty = the repository | – | `SIMPATHSFI_BUILD` | `tools/simpaths_run_diagnostics.R` (not in the preliminary version) |
 | A working folder outside the repository; the EU-SILC panel is built in its subfolder `eusilc_panel/` | `dir_ind` | – | 00A, `eusilcpanel_loop.do` |
 | The EU-SILC longitudinal release, CSV files in `<country>/<year>/`; read only | `path_eusilc_csv_FI` | – | `eusilcpanel_loop.do` |
 | Eurostat's population totals (`demo_pjan`) | `path_totalpop_FI` | – | `process_total_population_csv.do`, `eusilcpanel_loop.do` |
-| The EUROMOD model, the parent folder of `XMLParam/` | `em_models` | `SIMPATHSFI_EUROMOD_MODEL` | `FI master-elast.do` (labour supply); `tools/euromod_donor_run_FI.R`, `em_unemp_vars_FI.py`, `em_var_readers_FI.py` |
-| The parent folder of the EUROMOD donor runs' output folders | – | `SIMPATHSFI_EUROMOD_OUT` | `tools/euromod_donor_run_FI.R`, `tools/euromod_donor_compare_FI.R` |
+| The EUROMOD model, the parent folder of `XMLParam/` | `em_models` | `SIMPATHSFI_EUROMOD_MODEL` | `FI master-elast.do` (labour supply); `tools/euromod_donor_run_FI.R`; `em_unemp_vars_FI.py` and `em_var_readers_FI.py` (not in the preliminary version) |
+| The parent folder of the EUROMOD donor runs' output folders | – | `SIMPATHSFI_EUROMOD_OUT` | `tools/euromod_donor_run_FI.R`; `tools/euromod_donor_compare_FI.R` (not in the preliminary version) |
 | The Python program that has the `euromod` package | `em_python` | `SIMPATHSFI_PYTHON` | `FI master-elast.do`; `tools/euromod_donor_run_FI.R` |
 
 Where a folder has both a Stata global and an environment variable, give both the same value.
@@ -246,7 +246,7 @@ The last column gives a licensed file's place on the server as the setting that 
 | StatFin 11py | Wage income, mean, ages 18–64 | 2005–2024 | `input_processing/source_data_external/wages/` | — |
 | StatFin 15b4 and 14uu | Employees' hourly earnings, 1st decile and median by sex (structure of earnings, 2024), and the index of wage and salary earnings that scales them to the income year of the EUROMOD data; the reference for the low end of the observed hourly wage in the labour supply report (11B). The index of wage and salary earnings also scales the wage base of the earnings-related unemployment allowance in L1–L7 variants V1b and V1c to the previous year when the previous year's wage is missing | 2024 (15b4), 2020–2024 (14uu), fetched 2.10.2026 (year 2020: 11.11.2026) | `input_processing/source_data_external/wages/` | — |
 | StatFin 15ax | Employees' hourly earnings, 1st decile, median and 9th decile by working time (full-time, part-time) and sex (structure of earnings). In the labour supply report (11B) the reference for the observed and hypothetical hourly wage by hours class: part-time for the 1–34 hour class and full-time for 35+ hours, scaled to the income year with the index of wage and salary earnings (14uu) | 2024, fetched 23.11.2026 | `input_processing/source_data_external/wages/` | — |
-| StatFin 13rq and 13rr (StatFin_Passiivi, 2021) | Employees' hourly earnings in 2021, 1st decile, median and mean: all, full-time and part-time (13rq), and men and women (13rr), structure of earnings. The external reference for the long-hours test of the wage equations (08) (`diag_08_ot_test_FI.do`) for income year 2021, without index conversion; 00A's `w08_sf2021_*` | 2021, fetched 24.11.2026 | `input_processing/source_data_external/wages/` | — |
+| StatFin 13rq and 13rr (StatFin_Passiivi, 2021) | Employees' hourly earnings in 2021, 1st decile, median and mean: all, full-time and part-time (13rq), and men and women (13rr), structure of earnings. The external reference for the long-hours test of the wage equations (08) (`diag_08_ot_test_FI.do`, not in the preliminary version) for income year 2021, without index conversion; 00A's `w08_sf2021_*` | 2021, fetched 24.11.2026 | `input_processing/source_data_external/wages/` | — |
 | StatFin 12du | Total fertility rate | 2006–2025 | `input_processing/source_data_external/fertility/` | — |
 | StatFin 12dp | Live births, sex × mother's age (5-year groups) | 2004–2024 | `input_processing/source_data_external/sex_ratio_at_birth/` | — |
 | StatFin 121m | Men and women marrying a spouse of the other sex, by single year of age (mean age of husbands and wives); the external reference for the age gap of newly matched partners in the partner matching report (`10B_parametric_matching_process_summary_FI.do`); 00A's `statfin_marr_age_m_YYYY`/`statfin_marr_age_f_YYYY` | 2006–2025, fetched 11.12.2026 | `input_processing/source_data_external/partnership/` | — |

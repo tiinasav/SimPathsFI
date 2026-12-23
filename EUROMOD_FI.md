@@ -130,7 +130,7 @@ for (v in 2011:2024) {
 
 EUROMOD's user interface shows only best-match datasets by default. That is why `FI_training_data` does not show there until the filter is removed. The connector does not filter at all.
 
-> **Clarification, 28 September 2026:** the table above covers only the datasets that matter for the donor run. The model's FI configuration also registers other real microdata (below). Registration does not mean the data file is on disk: the real input data is downloaded separately ("Input microdata"). The labour supply pipeline needs `FI_2022_b1_2015_03_e2.txt` in `<em_models>/Input/` (00A's `file_input`; `test_id_match_euromod_panel_FI.do` read it on 28 September 2026). The FI team also has `FI_2024_b1_2015_03_e2.txt` there.
+> **Clarification, 28 September 2026:** the table above covers only the datasets that matter for the donor run. The model's FI configuration also registers other real microdata (below). Registration does not mean the data file is on disk: the real input data is downloaded separately ("Input microdata"). The labour supply pipeline needs `FI_2022_b1_2015_03_e2.txt` in `<em_models>/Input/` (00A's `file_input`; `test_id_match_euromod_panel_FI.do`, not in the preliminary version, read it on 28 September 2026). The FI team also has `FI_2024_b1_2015_03_e2.txt` there.
 
 ### Registered FI datasets (checked 28 September 2026)
 
@@ -332,7 +332,7 @@ An earlier donor collection on the project's group drive **cannot be used as it 
 
 ## 9. Housing allowance and social assistance in system FI_2021
 
-*Recorded 15 October 2026.* Source: `em_unemp_vars_FI.py --policies '^(bho|bsa)'` (the user's run of 15 October 2026, model J2.54+). Amounts are monthly unless stated otherwise. The description was made for the labour supply pipeline, that is, for how the benefits change between the hours alternatives.
+*Recorded 15 October 2026.* Source: `em_unemp_vars_FI.py --policies '^(bho|bsa)'` (the user's run of 15 October 2026, model J2.54+; the script is not in the preliminary version). Amounts are monthly unless stated otherwise. The description was made for the labour supply pipeline, that is, for how the benefits change between the hours alternatives.
 
 ### General housing allowance (`bho00_fi`)
 
