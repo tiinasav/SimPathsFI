@@ -185,7 +185,7 @@ When the development phase advances, update the **Development phase** line at th
 
 ### Labour supply terminology (user decision 2026-11-05)
 
-In Finnish text, never use the word *sinkku*. The labour supply samples are: **puolisottomat** (L1/L2, `temp_singles_indep`, no partner), **pariskunnat, joissa vain toinen on joustava** (L4/L5, `temp_singles_dep`, the partner cannot choose hours), **pariskunnat, joissa molemmat ovat joustavia** (L3, `temp_couples`) and **aikuiset lapset** (L6/L7). The PL-inherited variable, file and sheet names (`temp_singles`, `singles_dep_wage1`, `SingleDep_Females`) stay as they are.
+The labour supply samples are: **puolisottomat** (L1/L2, `temp_singles_indep`, no partner), **pariskunnat, joissa vain toinen on joustava** (L4/L5, `temp_singles_dep`, the partner cannot choose hours), **pariskunnat, joissa molemmat ovat joustavia** (L3, `temp_couples`) and **aikuiset lapset** (L6/L7). The PL-inherited variable, file and sheet names (`temp_singles`, `singles_dep_wage1`, `SingleDep_Females`) stay as they are.
 
 ### Branches of this public fork (user decision 2026-12-23)
 

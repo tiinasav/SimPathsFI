@@ -6,6 +6,14 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1067)
+
+**`CLAUDE.md`: osiosta "Labour supply terminology" poistettu lause "In Finnish text, never use the word *sinkku*" (käyttäjän pyyntö 23.12.2026).**
+
+- Saman asian kertoo jo seuraava lause, joka nimeää otokset: puolisottomat, pariskunnat, joissa vain toinen on joustava, pariskunnat, joissa molemmat ovat joustavia, ja aikuiset lapset.
+
+---
+
 ## 2026-12-23 (1066)
 
 **`CLAUDE.md`: osio "Known build issue" lyhennetty (käyttäjän pyyntö 23.12.2026).**
