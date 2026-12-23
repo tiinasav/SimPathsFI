@@ -33,6 +33,7 @@
 * R and Python scripts read their paths from environment variables
 * (SIMPATHSFI_REPO, SIMPATHSFI_BUILD, SIMPATHSFI_EUROMOD_MODEL,
 * SIMPATHSFI_EUROMOD_OUT, SIMPATHSFI_PYTHON); see EUROMOD_FI.md, section 2.
+* README.md, "Your own paths", lists every setting and what reads it.
 *******************************************************************************/
 
 * This repository's folder, the one that holds input/ and input_processing/.

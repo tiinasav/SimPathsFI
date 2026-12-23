@@ -619,7 +619,7 @@ on päätetty.
   - Stata lukee polut paikallisesta tiedostosta `simpathsfi_paths_FI.do` Statan
     PERSONAL-kansiossa. Repoon tuli sen malli `input_processing/simpathsfi_paths_FI_TEMPLATE.do`.
   - R ja Python lukevat polut ympäristömuuttujista (`EUROMOD_FI.md`, kohta 2).
-  - Dokumenteissa polut ovat asetusten niminä.
+  - Dokumenteissa polut ovat asetusten niminä (merkintätapa ja asetusten taulukko: README, "Your own paths").
   - Tarkistus: kun globaalien ja muuttujien tilalle sijoitetaan nykyiset arvot, jokainen
     polku on merkki merkiltä sama kuin ennen. Statan ajotesti tehdään tammikuussa.
   - THL:n palvelinnimiä on vain `CHANGES_TO_CODE.md`:ssä ja

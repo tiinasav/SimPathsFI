@@ -16,7 +16,7 @@ input_processing/
         └── eurostat_totalpopulation_by_country.tsv   # Eurostatin väestödatan lähdetiedosto
 ```
 
-Skriptit tallentavat tuloksensa repon ulkopuolelle: väestötiedoston `totalpopulation_2006_2024.dta` kansioon `path_totalpop_FI` ja masterit kansioon `dir_ind/eusilc_panel`. Kansiot asetetaan paikallisessa tiedostossa `simpathsfi_paths_FI.do` (malli `input_processing/simpathsfi_paths_FI_TEMPLATE.do`).
+Skriptit tallentavat tuloksensa repon ulkopuolelle: väestötiedoston `totalpopulation_2006_2024.dta` kansioon `<path_totalpop_FI>/` ja masterit kansioon `<dir_ind>/eusilc_panel/`. Kansiot asetetaan paikallisessa tiedostossa `simpathsfi_paths_FI.do` (malli `input_processing/simpathsfi_paths_FI_TEMPLATE.do`). Asetukset ja polkujen merkintätapa: README, ["Your own paths"](README.md#your-own-paths).
 
 ---
 
@@ -35,7 +35,7 @@ Skriptit tallentavat tuloksensa repon ulkopuolelle: väestötiedoston `totalpopu
 
 ### Konfigurointi (tiedoston alussa)
 
-Polut tulevat paikallisesta tiedostosta `simpathsfi_paths_FI.do` (Statan PERSONAL-kansiossa, repositorion ulkopuolella; malli `input_processing/simpathsfi_paths_FI_TEMPLATE.do`, ks. [EUROMOD_FI.md](EUROMOD_FI.md) kohta 2). Skripti lukee sen ja pysähtyy, jos tiedosto tai jokin kolmesta globaalista puuttuu. `out_path` on sama kansio, jonka `00A_master_conditions_FI.do` lukee nimellä `dir_long_eusilc`.
+Polut tulevat paikallisesta tiedostosta `simpathsfi_paths_FI.do` (Statan PERSONAL-kansiossa, repositorion ulkopuolella; malli `input_processing/simpathsfi_paths_FI_TEMPLATE.do`, ks. README, ["Your own paths"](README.md#your-own-paths)). Skripti lukee sen ja pysähtyy, jos tiedosto tai jokin kolmesta globaalista puuttuu. `out_path` on sama kansio, jonka `00A_master_conditions_FI.do` lukee nimellä `dir_long_eusilc`.
 
 ```stata
 local csv_path "${path_eusilc_csv_FI}"
@@ -177,7 +177,7 @@ Tallenna TSV-muodossa nimellä `eurostat_totalpopulation_by_country.tsv`.
 5. Siivoaa Eurostatin lippumerkit (`b`, `e`, `p`)
 6. Rajaa vuodet 2006–2024, tallentaa `totalpopulation_2006_2024.dta`
 
-**Konfigurointi:** skripti lukee TSV:n kansiosta `path_totalpop_FI` ja tallentaa `.dta`:n samaan kansioon. Kansio asetetaan paikallisessa tiedostossa `simpathsfi_paths_FI.do`. TSV:n kopio on repossa kansiossa `input_processing/source_data_external/eurostat_total_population/`.
+**Konfigurointi:** skripti lukee TSV:n kansiosta `<path_totalpop_FI>/` ja tallentaa `.dta`:n samaan kansioon. Kansio asetetaan paikallisessa tiedostossa `simpathsfi_paths_FI.do`. TSV:n kopio on repossa kansiossa `input_processing/source_data_external/eurostat_total_population/`.
 
 ---
 

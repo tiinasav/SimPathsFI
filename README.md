@@ -196,7 +196,25 @@ The model's input data (Finnish EU-SILC microdata, EUROMOD FI input data and out
 
 ### Your own paths
 
-The repository holds no machine-specific paths. Before running the Stata scripts, copy `input_processing/simpathsfi_paths_FI_TEMPLATE.do` to your Stata PERSONAL folder (type `sysdir` in Stata) as `simpathsfi_paths_FI.do` and fill in your folders. The R and Python tools read theirs from environment variables, for example in `~/.Renviron`. Both are described in [EUROMOD_FI.md](EUROMOD_FI.md), section 2.
+The repository holds no machine-specific paths. Everyone sets their own once, outside the repository:
+
+- **Stata:** copy `input_processing/simpathsfi_paths_FI_TEMPLATE.do` to your Stata PERSONAL folder (type `sysdir` in Stata) as `simpathsfi_paths_FI.do`, and fill in your folders. `00A_master_conditions_FI.do` reads it, so every script run after 00A in the same Stata session has these globals. `eusilcpanel_loop.do` and `process_total_population_csv.do` read it too. 00A builds the folders inside the repository from `path_repo_FI` (`dir_data`, `dir_reg_out` and so on).
+- **R, Python and the shell:** environment variables, in `~/.Renviron` for R and in `~/.bashrc` for the shell. See [EUROMOD_FI.md](EUROMOD_FI.md), section 2.
+
+| Folder or program | Stata global | Environment variable | Read by |
+|---|---|---|---|
+| This repository (holds `input/` and `input_processing/`) | `path_repo_FI` | `SIMPATHSFI_REPO` | 00A and the Stata scripts run after it; the R scripts in `tools/` and `ls_hours_donor_panel_compare_FI.R` |
+| Where SimPaths is built and run (holds `output/`); empty = the repository | – | `SIMPATHSFI_BUILD` | `tools/simpaths_run_diagnostics.R` |
+| A working folder outside the repository; the EU-SILC panel is built in its subfolder `eusilc_panel/` | `dir_ind` | – | 00A, `eusilcpanel_loop.do` |
+| The EU-SILC longitudinal release, CSV files in `<country>/<year>/`; read only | `path_eusilc_csv_FI` | – | `eusilcpanel_loop.do` |
+| Eurostat's population totals (`demo_pjan`) | `path_totalpop_FI` | – | `process_total_population_csv.do`, `eusilcpanel_loop.do` |
+| The EUROMOD model, the parent folder of `XMLParam/` | `em_models` | `SIMPATHSFI_EUROMOD_MODEL` | `FI master-elast.do` (labour supply); `tools/euromod_donor_run_FI.R`, `em_unemp_vars_FI.py`, `em_var_readers_FI.py` |
+| The parent folder of the EUROMOD donor runs' output folders | – | `SIMPATHSFI_EUROMOD_OUT` | `tools/euromod_donor_run_FI.R`, `tools/euromod_donor_compare_FI.R` |
+| The Python program that has the `euromod` package | `em_python` | `SIMPATHSFI_PYTHON` | `FI master-elast.do`; `tools/euromod_donor_run_FI.R` |
+
+Where a folder has both a Stata global and an environment variable, give both the same value.
+
+**How the documentation writes paths.** A path inside the repository is written from the repository's root, for example `input/FI/EUROMODoutput/`. A folder outside the repository is written as the name of the setting that holds it, in angle brackets, followed by the path inside it: `<path_eusilc_csv_FI>/<country>/<year>/`, `<SIMPATHSFI_EUROMOD_OUT>/output_<dataset>/`. If the folder has both a Stata global and an environment variable, the global's name is used. Code examples use their own language: `${path_repo_FI}` in Stata, `Sys.getenv("SIMPATHSFI_REPO")` in R, `"$SIMPATHSFI_REPO"` in the shell.
 
 ---
 
@@ -204,14 +222,14 @@ The repository holds no machine-specific paths. Before running the Stata scripts
 
 Table of all external datasets used to feed the model: StatFin/Eurostat extracts (open data, stored on GitHub for provenance), and EU-SILC and EUROMOD (licensed/confidential microdata, **not on GitHub** — see "Data access and sharing" above).
 
-The last column gives a licensed file's place on the server as the setting that holds the folder, not as a literal path: the repository holds no machine-specific paths. `<name>` is a Stata global of the local `simpathsfi_paths_FI.do` (template `input_processing/simpathsfi_paths_FI_TEMPLATE.do`), `$NAME` an environment variable of the R tools (see [EUROMOD_FI.md](EUROMOD_FI.md), section 2).
+The last column gives a licensed file's place on the server as the setting that holds the folder, not as a literal path: the repository holds no machine-specific paths. `<name>` is one of the settings in ["Your own paths"](#your-own-paths) above.
 
 | Dataset | Description | Coverage (years) | GitHub location | Server location |
 |---|---|---|---|---|
 | EU-SILC (raw, longitudinal) | UDB modules (D/H/P/R) delivered by Eurostat/GESIS, yearly, `ver_2025_release2` | 2005–2024 (`first_data_year`–`last_data_year`, `00A_master_conditions_FI.do`); regressions and simulation currently limited to 2010–2023 (`first_sim_year` − 1 to `last_sim_year`) | not on GitHub (prohibited by the EU-SILC licence) | Eurostat/GESIS delivery (raw CSV): `<path_eusilc_csv_FI>/<country>/<year>/` |
-| EUROMOD FI (donor output) | Tax-benefit donor data produced by EUROMOD's FI policy system, used in the `TaxEvaluation`/`DonorPerson` matching. See [EUROMOD_FI.md](EUROMOD_FI.md) | 2011–2025 (files); `EUROMODpolicySchedule.xlsx` lists 2011–2024 | not on GitHub (EUROMOD licence); target directories `input/FI/EUROMODoutput/{,training/}` | Real set (full-year copy `FI_2022_b1_2015_03_e2_fy` of dataset `FI_2022_b1_2015_03_e2`, files dated 7.12.2026, 21 566 persons): in `<path_repo_FI>/input/FI/EUROMODoutput/`; `tools/euromod_donor_run_FI.R` names its output folder after the input file (`$SIMPATHSFI_EUROMOD_OUT/output_FI_2022_b1_2015_03_e2_fy/`, not checked). Previous real set (dataset `FI_2021_b1_2015_03_e2`, run 14.9.2026): `$SIMPATHSFI_EUROMOD_OUT/output_FI_2021_b1_2015_03_e2/`. Training set (run from the training data shipped with the model): `<path_repo_FI>/input/FI/EUROMODoutput/training/`. Earlier collection run with a dataset that changes by year (not usable as donors, see EUROMOD_FI.md): the project's group drive, folder `EUROMOD data/output datat/` |
+| EUROMOD FI (donor output) | Tax-benefit donor data produced by EUROMOD's FI policy system, used in the `TaxEvaluation`/`DonorPerson` matching. See [EUROMOD_FI.md](EUROMOD_FI.md) | 2011–2025 (files); `EUROMODpolicySchedule.xlsx` lists 2011–2024 | not on GitHub (EUROMOD licence); target directories `input/FI/EUROMODoutput/{,training/}` | Real set (full-year copy `FI_2022_b1_2015_03_e2_fy` of dataset `FI_2022_b1_2015_03_e2`, files dated 7.12.2026, 21 566 persons): in `<path_repo_FI>/input/FI/EUROMODoutput/`; `tools/euromod_donor_run_FI.R` names its output folder after the input file (`<SIMPATHSFI_EUROMOD_OUT>/output_FI_2022_b1_2015_03_e2_fy/`, not checked). Previous real set (dataset `FI_2021_b1_2015_03_e2`, run 14.9.2026): `<SIMPATHSFI_EUROMOD_OUT>/output_FI_2021_b1_2015_03_e2/`. Training set (run from the training data shipped with the model): `<path_repo_FI>/input/FI/EUROMODoutput/training/`. Earlier collection run with a dataset that changes by year (not usable as donors, see EUROMOD_FI.md, section 8): on the project's group drive |
 | EUROMOD FI (input data) | EUROMOD's FI input microdata `FI_2022_b1_2015_03_e2`; the new pipeline of regression 11 (`input_processing/labour_supply/do-files_FI/`) builds the labour supply alternatives from it and runs them with system FI_2021 (user decision 2026-09-28: the 2024 dataset is not yet complete, and there is no dataset for collection year 2023). Other datasets registered in the model's FI configuration: [EUROMOD_FI.md](EUROMOD_FI.md) section 4 | collection 2022, income 2021 (`file_input`, `policy_year`, `00A_master_conditions_FI.do`) | not on GitHub (EUROMOD licence) | `<em_models>/Input/FI_2022_b1_2015_03_e2.txt` (read by a test run 2026-09-28); the same folder also has `FI_2024_b1_2015_03_e2.txt` |
-| EUROMOD model (JRC) | EUROMOD's public model release `EUROMOD_RELEASES_J2.54+`: FI's policy rules (`XMLParam/Countries/FI/`) and the training data shipped with the model, `FI_training_data.txt` | systems FI_2007–FI_2026 | not on GitHub (JRC terms of use) | `<em_models>/` (`$SIMPATHSFI_EUROMOD_MODEL`) |
+| EUROMOD model (JRC) | EUROMOD's public model release `EUROMOD_RELEASES_J2.54+`: FI's policy rules (`XMLParam/Countries/FI/`) and the training data shipped with the model, `FI_training_data.txt` | systems FI_2007–FI_2026 | not on GitHub (JRC terms of use) | `<em_models>/` |
 | StatFin 12ag (deaths) | Mortality, age × sex | 1980–2025 | `input_processing/source_data_external/mortality/` | — (open data) |
 | StatFin 11re (population, for the mortality projection) | Population, age × sex (denominator of mx) | 1972–2025 | `input_processing/source_data_external/mortality/` | — |
 | Eurostat proj_25naasmr | EUROPOP2025 projection, baseline scenario | 2026–2065 (projection) | `input_processing/source_data_external/mortality/` | — |

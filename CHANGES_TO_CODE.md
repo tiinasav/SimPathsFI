@@ -6,6 +6,28 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1058)
+
+**`EUROMOD_FI.md` englanniksi ja tarkistettuna. Polut kirjoitetaan kaikissa dokumenteissa samalla tavalla (käyttäjän pyyntö 23.12.2026).**
+
+- **`EUROMOD_FI.md` käännettiin englanniksi.** Kohtien numerot 1–9 ja kohdan 2 sudenkuoppien numerot pysyivät, koska skriptien kommentit viittaavat niihin. Tarkistuksessa korjattiin:
+  - `TaxDonorDataParser.java:510` korvattiin menetelmän nimellä `constructAggregateTaxDonorPopulationCSVfile`, koska rivinumero oli vanhentunut (tarkistus on nyt rivillä 516). Virheilmoitus on nyt kokonaan;
+  - `tools/euromod_donor_run_FI.R`: tuloskansio nimetään syötetiedoston mukaan (oikea setti `output_FI_2022_b1_2015_03_e2_fy`), ei aineiston. Skripti ei tarkista järjestelmä–aineisto-pareja pysähtyäkseen: se luettelee parittomat vuodet ja ajaa ne silti. Se pysähtyy, jos järjestelmä puuttuu mallista tai vuoden tiedosto on jo kansiossa (`OVERWRITE`);
+  - viittaukset yksityisen arkiston lokimerkintöihin 937–943 poistettiin;
+  - koneiden polut (`/home/<käyttäjä>/…`, `~/EUROMOD/malli`, reticulaten miniconda-polku), ryhmälevyn kansion nimi, build-peilin polku ja ajon tunniste poistettiin. Kansiot ovat nyt asetusten niminä;
+  - `.Rprofile`-vinkki lukee Pythonin polun ympäristömuuttujasta `SIMPATHSFI_PYTHON`;
+  - viittaus `CLAUDE.md`:n kohtaan "Data access" korvattiin README:n osiolla "Data access and sharing".
+  - Oikeiksi todettiin `euromod` 0.2.11:n lähdekoodista sudenkuopat 2–4, EM3-muunnoksen virhelista, jota konnektori ei lue, ja DLL-tiedostojen kohde .NET Standard 2.0 (paketti on julkaistu myös Linuxille). Java-koodista todettiin oikeiksi donoritiedostojen yhdistäminen rivin paikan mukaan, `dct` harjoitustilassa, FI:n `drgn2`, `getEuromodOutputDirectory` sekä aikataulun luku `-Setup`issa, GUI:ssa ja valitsimella `--rewrite-policy-schedule`. Lisäksi tarkistettiin aikataulun vuodet 2011–2024, 00A:n `file_input`, `policy_year` ja `don_fy_suffix` sekä ympäristömuuttujien lukijat.
+  - EUROMOD-mallin omia tietoja (järjestelmät, aineistot ja kohdan 9 parametrit) ei voitu tarkistaa ilman mallia. Ne jäivät päivättyinä havaintoina.
+  - Lisättiin: `pythonnet` käyttää Linuxilla Monoa, ellei `PYTHONNET_RUNTIME=coreclr` ole asetettu; PyPI:n uusin versio joulukuussa 2026 on 0.5.1.
+- **Polut dokumenteissa:**
+  - README:n osio "Your own paths" on nyt ainoa luettelo polkuasetuksista. Sen taulukko kertoo kansion, Statan globaalin, ympäristömuuttujan ja lukijat.
+  - Osio kertoo myös merkintätavan: repon sisäinen polku kirjoitetaan repon juuresta (`input/FI/EUROMODoutput/`), repon ulkopuolinen kansio asetuksen nimenä kulmasuluissa (`<path_eusilc_csv_FI>/<country>/<year>/`, `<SIMPATHSFI_EUROMOD_OUT>/output_<dataset>/`) ja koodiesimerkit oman kielensä syntaksilla.
+  - README:n Data sources -taulukko (`$SIMPATHSFI_…` → `<SIMPATHSFI_…>`, ryhmälevyn kansion nimi pois), `INPUT_PROCESSING.md` ja polkujen mallin `simpathsfi_paths_FI_TEMPLATE.do` kommentti noudattavat sitä.
+  - `CLAUDE.md`:hen lisättiin sääntö "Paths in documentation", ja yksi esimerkkipolku korvattiin sanallisella kuvauksella.
+
+---
+
 ## 2026-12-23 (1057)
 
 **Alustava julkinen fork: FI:n työ SimPathsEU:n pohjan `e36727f` päälle haaraan `fi-preliminary` (käyttäjän päätös 23.12.2026).** Päivitystyö jatkuu tammikuussa 2027, jolloin haara yhdistetään SimPathsEU:n uusimpaan koodiin (`FORK_MIGRATION.md`).

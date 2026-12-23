@@ -1,57 +1,51 @@
-# EUROMOD FI — donoriaineiston tuotanto
+# EUROMOD FI: producing the donor data
 
-Tämä sivu kuvaa, miten SimPathsFI:n vero- ja etuuslaskennan **donoriaineisto** tuotetaan EUROMODin FI-politiikkajärjestelmästä: ympäristön pystytys, mallin hankinta, ajo ja tiedostojen sijoitus repositoryyn.
+This page describes how SimPathsFI's tax-benefit **donor data** is made with EUROMOD's Finnish (FI) policy system: setting up the environment, getting the model, running it, and placing the files.
 
-Donoriaineisto on eri asia kuin lähtöväestö. Donorit vastaavat vero- ja etuuslaskennasta (`DonorPerson`, `TaxEvaluation`, Mahalanobis-täsmäytys); simuloitava väestö tulee erikseen EU-SILC-putkesta (ks. [INPUT_PROCESSING.md](INPUT_PROCESSING.md)).
+The donor data is not the starting population. The donors provide the tax-benefit calculation (`DonorPerson`, `TaxEvaluation`, Mahalanobis matching). The simulated population comes from the EU-SILC pipeline (see [INPUT_PROCESSING.md](INPUT_PROCESSING.md)).
 
----
-
-## 1. Kokonaiskuva
-
-Ajaminen vaatii kolme osaa, joista vain yksi tulee pip-asennuksen mukana:
-
-| Osa | Mistä | Alusta |
-|---|---|---|
-| Laskentamoottori | `euromod`-pip-paketin mukana (`euromod/libs/*.dll`) | .NET Standard 2.0 → toimii Linuxilla monon kautta |
-| Mallipuu (`XMLParam/`) | JRC:n julkinen malliversio, ladataan erikseen | alustariippumatonta XML:ää, ei asenneta vaan puretaan |
-| Syöttöaineisto (`Input/*.txt`) | EU-SILC-pohjainen mikroaineisto (Eurostat-lisenssi) tai julkaisun mukana tuleva harjoitusdata | tab-eroteltu tekstitiedosto |
-
-Mallipaketin ohjeen **"Prerequisites: Windows 7 or later" koskee EUROMODin käyttöliittymäohjelmaa, ei mallipakettia eikä konnektoria.** Moottorin DLL:t on käännetty .NET Standard 2.0:lle, joka on nimenomaan alustariippumaton kohde.
-
-Lopputuote on 15 tiedostoa `fi_2011_std.txt` … `fi_2025_std.txt`. `input/FI/EUROMODpolicySchedule.xlsx` listaa niistä vuodet 2011–2024 (ks. kohta 7).
+A folder outside the repository is written as the name of the setting that holds it, for example `<SIMPATHSFI_EUROMOD_OUT>/output_<dataset>/`. README, ["Your own paths"](README.md#your-own-paths), lists the settings.
 
 ---
 
-## 2. Ympäristö: EUROMOD-konnektori R:stä
+## 1. Overview
 
-### Omat polut
+A run needs three parts. Only one of them comes with the pip install:
 
-Repositoriossa ei ole kenenkään koneen polkuja (2026-12-23). Jokainen asettaa omansa kerran, repositorion ulkopuolelle:
-
-- **Stata:** kopioi `input_processing/simpathsfi_paths_FI_TEMPLATE.do` Statan PERSONAL-kansioon nimellä `simpathsfi_paths_FI.do` (kansion näkee Statan komennolla `sysdir`; Linuxilla yleensä `~/ado/personal/`) ja täytä polut. `00A_master_conditions_FI.do`, `eusilcpanel_loop.do` ja `process_total_population_csv.do` lukevat sen. Malli kertoo, mitä kukin globaali on.
-- **R:** ympäristömuuttujat tiedostoon `~/.Renviron`. R lukee sen käynnistyessään, joten käynnistä R uudelleen muutoksen jälkeen. Käytä absoluuttisia polkuja.
-- **Python ja komentorivi:** samat muuttujat tiedostoon `~/.bashrc` (`export NIMI=arvo`), tai anna Python-skripteille polku argumenttina (`--model-path`).
-
-| Muuttuja | Mikä | Kuka lukee |
+| Part | Where from | Platform |
 |---|---|---|
-| `SIMPATHSFI_REPO` | repositorion kansio (`input/` ja `input_processing/` ovat siinä) | `tools/euromod_donor_compare_FI.R`, `tools/simpaths_run_diagnostics.R`, `ls_hours_donor_panel_compare_FI.R`, `tools/euromod_donor_run_FI.R` (loppujen tarkistukset) |
-| `SIMPATHSFI_BUILD` | kansio, jossa malli käännetään ja ajetaan (`output/` on siinä); tyhjä = `SIMPATHSFI_REPO` | `tools/simpaths_run_diagnostics.R` |
-| `SIMPATHSFI_EUROMOD_MODEL` | EUROMOD-mallin kansio, `XMLParam/`-hakemiston emokansio (kohta 3) | `tools/euromod_donor_run_FI.R`, `em_unemp_vars_FI.py`, `em_var_readers_FI.py` |
-| `SIMPATHSFI_EUROMOD_OUT` | EUROMOD-ajojen tuloskansioiden emokansio | `tools/euromod_donor_run_FI.R`, `tools/euromod_donor_compare_FI.R` |
-| `SIMPATHSFI_PYTHON` | Python, jossa on `euromod`-paketti | `tools/euromod_donor_run_FI.R` |
+| Calculation engine | in the `euromod` pip package (`euromod/libs/*.dll`) | .NET Standard 2.0, so it runs on Linux with Mono |
+| Model tree (`XMLParam/`) | JRC's public model release, downloaded separately | XML, the same on every platform; it is unzipped, not installed |
+| Input data (`Input/*.txt`) | EU-SILC-based microdata (Eurostat licence), or the training data shipped with the release | tab-delimited text |
 
-Esimerkki tiedostosta `~/.Renviron` (vaihda omat polkusi):
+The model package's note **"Prerequisites: Windows 7 or later" concerns EUROMOD's user interface, not the model package or the connector.** The engine's DLLs target .NET Standard 2.0, which works on every platform. The `euromod` package is published for Linux as well as Windows (checked for version 0.2.11 on 23 December 2026).
+
+The result is 15 files, `fi_2011_std.txt` … `fi_2025_std.txt`. `input/FI/EUROMODpolicySchedule.xlsx` lists the years 2011–2024 of them (see section 7).
+
+---
+
+## 2. Environment: the EUROMOD connector from R
+
+### Your own paths
+
+The repository holds no machine-specific paths. Everyone sets their own once, outside the repository. README, ["Your own paths"](README.md#your-own-paths), lists every setting and what reads it.
+
+- **Stata:** copy `input_processing/simpathsfi_paths_FI_TEMPLATE.do` to your Stata PERSONAL folder as `simpathsfi_paths_FI.do`, and fill in the paths. Type `sysdir` in Stata to see the folder; on Linux it is usually `~/ado/personal/`. `00A_master_conditions_FI.do`, `eusilcpanel_loop.do` and `process_total_population_csv.do` read it. The template says what each global is.
+- **R:** put the environment variables in `~/.Renviron`. R reads this file when it starts, so restart R after a change. Use absolute paths.
+- **Python and the shell:** put the same variables in `~/.bashrc` (`export NAME=value`), or give the Python scripts the model folder as an argument (`--model-path`).
+
+An example `~/.Renviron` (put in your own paths):
 
 ```
-SIMPATHSFI_REPO=/home/<käyttäjä>/SimPathsFI
-SIMPATHSFI_EUROMOD_MODEL=/home/<käyttäjä>/EUROMOD/malli/EUROMOD_RELEASES_J2.54+
-SIMPATHSFI_EUROMOD_OUT=/home/<käyttäjä>/EUROMOD
-SIMPATHSFI_PYTHON=/home/<käyttäjä>/.local/share/r-miniconda/envs/r-reticulate/bin/python
+SIMPATHSFI_REPO=/path/to/SimPathsFI
+SIMPATHSFI_EUROMOD_MODEL=/path/to/EUROMOD_RELEASES_J2.54+
+SIMPATHSFI_EUROMOD_OUT=/path/to/euromod_runs
+SIMPATHSFI_PYTHON=/path/to/python
 ```
 
-Statan `em_python` ja `em_models` ovat samat polut kuin `SIMPATHSFI_PYTHON` ja `SIMPATHSFI_EUROMOD_MODEL`.
+`SIMPATHSFI_PYTHON` is the Python program that has the `euromod` package. Stata's globals `em_python` and `em_models` hold the same paths as `SIMPATHSFI_PYTHON` and `SIMPATHSFI_EUROMOD_MODEL`.
 
-### Konnektori
+### The connector
 
 ```r
 library(reticulate)
@@ -60,81 +54,85 @@ py_install("euromod==0.2.11", pip = TRUE)
 em <- import("euromod", convert = FALSE)
 ```
 
-Runtime asennetaan conda-forgesta (`mono` tai `dotnet-runtime`), **ei anaconda-kanavasta**.
+The scripts use `euromod` 0.2.11. The newest version on PyPI in December 2026 is 0.5.1.
 
-### Neljä sudenkuoppaa
+Install the .NET runtime from conda-forge (`mono` or `dotnet-runtime`), **not from the anaconda channel**. On Linux, `pythonnet` uses Mono unless `PYTHONNET_RUNTIME=coreclr` is set.
 
-1. **`use_python()` on session-kohtainen.** Se on ajettava ennen ensimmäistä Python-kutsua, joka tapauksessa uudelleen R:n uudelleenkäynnistyksen jälkeen. Muuten reticulate alustaa jonkin muun Pythonin ja `import("euromod")` kaatuu `ModuleNotFoundError`-virheeseen, vaikka paketti on asennettu. Pysyvä ratkaisu: `Sys.setenv(RETICULATE_PYTHON = "...")` projektin `.Rprofile`-tiedostoon.
-2. **`convert = FALSE` on käytännössä pakollinen.** `load_data()` tallentaa aineiston polun ja tunnisteen pandas-DataFramen `attrs`-kenttään, ja `run()` lukee ne sieltä. Automaattinen R-muunnos hävittää `attrs`-kentän.
-3. **Kokonaislukuindeksi on `0L`, ei `0`.** Containerin `__getitem__` testaa `type(arg) == int`; R:n `0` menee Pythoniin liukulukuna, jolloin paluuarvo on hiljaisesti `NULL` — ei virhettä. Käytä mieluummin nimiä: `fi$systems["FI_2021"]`.
-4. **Ei-numeeriset sarakkeet katoavat ilman varoitusta.** `run()` tekee `data.select_dtypes(['number'])`. Tarkista `ncol()` ennen ja jälkeen.
+### Four pitfalls
+
+1. **`use_python()` holds for one R session only.** Run it before the first Python call, and again after every restart of R. Otherwise reticulate starts another Python, and `import("euromod")` fails with `ModuleNotFoundError` although the package is installed. A lasting fix: put `Sys.setenv(RETICULATE_PYTHON = Sys.getenv("SIMPATHSFI_PYTHON"))` in the project's `.Rprofile`.
+2. **`convert = FALSE` is needed in practice.** `load_data()` stores the dataset's path and name in the `attrs` field of the pandas DataFrame, and `run()` reads them from there. Automatic conversion to R loses `attrs`.
+3. **An integer index is `0L`, not `0`.** The container's `__getitem__` tests `type(arg) == int`. R's `0` reaches Python as a decimal number, and the result is silently `None`, with no error. Better to use names: `fi$systems["FI_2021"]`.
+4. **Columns that are not numeric disappear without a warning.** `run()` does `data.select_dtypes(['number'])`. Check `ncol()` before and after.
+
+Pitfalls 2–4 were checked against the source code of `euromod` 0.2.11 on 23 December 2026.
 
 ---
 
-## 3. Mallin hankinta ja purkaminen
+## 3. Getting and unzipping the model
 
-Lataus: `https://euromod-web.jrc.ec.europa.eu/download-euromod`, osiot "Model" ja "Input microdata".
+Download: `https://euromod-web.jrc.ec.europa.eu/download-euromod`, sections "Model" and "Input microdata". The `euromod` package's own description points to the same page.
 
 ```bash
-unzip -q latest_public_model_release.zip -d ~/EUROMOD/malli
-find ~/EUROMOD/malli -maxdepth 3 -type d -name XMLParam
+unzip -q latest_public_model_release.zip -d <local folder>
+find <local folder> -maxdepth 3 -type d -name XMLParam
 ```
 
-`MODEL_PATH` on `XMLParam`-hakemiston **emokansio**, esim. `~/EUROMOD/malli/EUROMOD_RELEASES_J2.54+`. Sama polku menee ympäristömuuttujaan `SIMPATHSFI_EUROMOD_MODEL` ja Statan globaaliin `em_models` (kohta 2).
+`MODEL_PATH` is the **parent folder** of `XMLParam`, for example `<local folder>/EUROMOD_RELEASES_J2.54+`. The same path goes into the environment variable `SIMPATHSFI_EUROMOD_MODEL` and into Stata's global `em_models` (section 2). The documentation writes it as `<em_models>`.
 
 ```
-<MODEL_PATH>/
+<em_models>/
 ├── XMLParam/
 │   ├── Countries/FI/   ← FI.xml, FI_DataConfig.xml, FI.png
 │   └── Config/
-├── Input/              ← <CC>_training_data.txt jokaiselle maalle + DRD-dokumentit
+├── Input/              ← <CC>_training_data.txt for each country, and the DRD documents
 └── Output/
 ```
 
-Pura **paikalliselle levylle, älä verkkolevylle**: konnektori kirjoittaa `Output/`-hakemistoon, ja jos julkaisusta puuttuu `Extensions.xml`, `Model()` muuntaa projektin EM3-formaattiin ja kirjoittaa `EM3Translation`-hakemiston projektin sisään.
+Unzip to a **local disk, not a network drive.** The connector writes to `Output/`. If the release has no `Extensions.xml`, `Model()` also converts the project to the EM3 format and writes an `EM3Translation` folder inside the project.
 
-> **Huom.** Muunnos kerää virheensä listaan, jota konnektori ei lue eikä tulosta. Jos muunnos epäonnistuu osittain, siitä ei tule ilmoitusta — vika näkyy vasta myöhemmin puuttuvina systeemeinä. Tarkista muunnoksen jälkeen, että `mod$countries` listaa maat.
+> **Note.** The conversion collects its errors in a list that the connector neither reads nor prints. If the conversion fails in part, nothing says so. The fault shows only later, as missing systems. After the conversion, check that `mod$countries` lists the countries.
 
 ---
 
-## 4. FI-mallin sisältö
+## 4. What the FI model contains
 
 ```r
 MODEL_PATH <- Sys.getenv("SIMPATHSFI_EUROMOD_MODEL")
-mod <- em$Model(MODEL_PATH)          # ensimmäinen kutsu tekee EM3-muunnoksen, kestää minuutteja
+mod <- em$Model(MODEL_PATH)          # the first call does the EM3 conversion and takes minutes
 fi  <- mod$countries["FI"]
 fi$systems
 fi$datasets
 ```
 
-Julkaisu J2.54+ sisältää systeemit `FI_2007` … `FI_2026`, eli SimPathsFI:n tarvitsemat `FI_2011` … `FI_2024` kokonaan.
+Release J2.54+ has the systems `FI_2007` … `FI_2026`. So it has all of `FI_2011` … `FI_2024`, which SimPathsFI needs.
 
-### Aineistojen saatavuus systeemeittäin
+### Datasets by system
 
-Jokainen (systeemi, aineisto) -pari on erikseen määriteltävä mallin data-konfiguraatiossa. Tarkista näin:
+Each (system, dataset) pair is defined separately in the model's data configuration. Check them like this:
 
 ```r
 for (v in 2011:2024) {
   s <- fi$systems[paste0("FI_", v)]
-  rivit <- iterate(s$datasets, function(d)
+  pairs <- iterate(s$datasets, function(d)
     sprintf("%s[bestMatch=%s]", py_to_r(d$name), py_to_r(d$bestMatch)))
-  cat(sprintf("FI_%d: %s\n", v, paste(rivit, collapse = ", ")))
+  cat(sprintf("FI_%d: %s\n", v, paste(pairs, collapse = ", ")))
 }
 ```
 
-| Aineisto | Saatavuus | Huomio |
+| Dataset | Defined for | Note |
 |---|---|---|
-| `FI_training_data` | **kaikki 14 systeemiä** | `bestMatch=no`, mutta konfiguroitu — riittää koko putken testaamiseen |
-| `FI_2021_b1_2015_03_e2` | vain `FI_2020`, `FI_2021`, `FI_2022` | oikea EU-SILC-aineisto; muita pareja ei tarvitse lisätä (ks. alla) |
-| `FI_<vuosi>_hhot` | systeemikohtainen | Hypothetical Household Toolin keinotekoiset kotitaloudet, ei oikeaa mikroaineistoa |
+| `FI_training_data` | **all 14 systems** | `bestMatch=no`, but configured; enough to test the whole chain |
+| `FI_2021_b1_2015_03_e2` | only `FI_2020`, `FI_2021`, `FI_2022` | real EU-SILC data; other pairs need not be added (see below) |
+| `FI_<year>_hhot` | by system | artificial households of the Hypothetical Household Tool, not real microdata |
 
-**Pareja ei tarvitse lisätä (käyttäjän havainto syyskuussa 2026):** konnektori ajaa järjestelmän myös aineistolla, jota ei ole määritelty sille pariksi. Esimerkiksi FI_2011 ajettiin aineistolla `FI_2021_b1_2015_03_e2` loppuun, ja se kirjoitti `fi_2011_std.txt`:n. Näin tehtiin vuodet 2011–2019 ja 2023–2024 ilman muutoksia malliin, ja vuosi 2025 tehdään samoin. Ajo tulostaa korotusta koskevia varoituksia, esimerkiksi "uprated with default factor" ja "parts of yse do not sum up". Ne eivät estä ajoa.
+**Pairs need not be added (user's observation, September 2026).** The connector also runs a system on a dataset that is not defined as its pair. For example, FI_2011 was run to the end on `FI_2021_b1_2015_03_e2` and wrote `fi_2011_std.txt`. The years 2011–2019 and 2023–2024 were made this way, with no change to the model, and 2025 is made the same way. The run prints warnings about uprating, for example "uprated with default factor" and "parts of yse do not sum up". They do not stop the run.
 
-Käyttöliittymä suodattaa oletuksena vain best match -aineistoihin, minkä vuoksi `FI_training_data` ei näy siellä ilman suodatuksen poistoa. Konnektori ei suodata lainkaan.
+EUROMOD's user interface shows only best-match datasets by default. That is why `FI_training_data` does not show there until the filter is removed. The connector does not filter at all.
 
-> **Tarkennus 2026-09-28:** yllä oleva taulukko kattaa vain donoriajon kannalta keskeiset aineistot. Mallin FI-konfiguraatioon on rekisteröity myös muita oikeita mikroaineistoja (alla). Rekisteröinti ei tarkoita, että aineistotiedosto on levyllä: oikeat syöteaineistot ladataan erikseen ("Input microdata"). Palvelimella on vahvistetusti `FI_2024_b1_2015_03_e2.txt` ja `FI_2022_b1_2015_03_e2.txt` (`Input/`; jälkimmäisen luki `input_processing/labour_supply/test_id_match_euromod_panel_FI.do` 2026-09-28).
+> **Clarification, 28 September 2026:** the table above covers only the datasets that matter for the donor run. The model's FI configuration also registers other real microdata (below). Registration does not mean the data file is on disk: the real input data is downloaded separately ("Input microdata"). The labour supply pipeline needs `FI_2022_b1_2015_03_e2.txt` in `<em_models>/Input/` (00A's `file_input`; `test_id_match_euromod_panel_FI.do` read it on 28 September 2026). The FI team also has `FI_2024_b1_2015_03_e2.txt` there.
 
-### Rekisteröidyt FI-aineistot (tarkistettu 2026-09-28)
+### Registered FI datasets (checked 28 September 2026)
 
 ```bash
 "$SIMPATHSFI_PYTHON" - <<'EOF'
@@ -147,9 +145,9 @@ for d in fi.datasets:
 EOF
 ```
 
-Oikeat mikroaineistot (`yearCollection` = keruuvuosi, `yearInc` = tulojen viitevuosi); lisäksi `FI_training_data` ja keinotekoiset `FI_<vuosi>_hhot` 2009–2026:
+Real microdata (`yearCollection` = year of collection, `yearInc` = reference year of the incomes). There are also `FI_training_data` and the artificial `FI_<year>_hhot` for 2009–2026.
 
-| Aineisto | Keruuvuosi | Tulovuosi |
+| Dataset | Collected | Incomes |
 |---|---|---|
 | `FI_2008_a3` | 2008 | 2007 |
 | `FI_2010_a2`, `FI_2010_a2_2010_03_e1` | 2010 | 2009 |
@@ -165,11 +163,20 @@ Oikeat mikroaineistot (`yearCollection` = keruuvuosi, `yearInc` = tulojen viitev
 | `FI_2022_b1_2015_03_e2` | 2022 | 2021 |
 | `FI_2024_b1_2015_03_e2` | 2024 | 2023 |
 
-Keruuvuoden 2023 aineistoa ei ole. Nimen loppuosa `_2015_03_e2` tarkoittaa aineistoa, johon on imputoitu kotitalouksien kulutusmenot kulutustutkimuksesta (HBS) 2015 välillisten verojen simulointia varten. EUROMODin maaraportti (Suomi 2022–2025) kuvaa näin aineiston FI_2024_b1_2015_03_e2, ja laajennuksen `xs*`-muuttujat (COICOP-luokat) sekä muut `x`-muuttujat (`xhc`, `xmp`, `xpp` jne.) näkyvät myös tulostiedostoissa. Henkilöt, tunnisteet ja EU-SILC-pohjaiset muuttujat ovat samat kuin perusaineistossa (esim. `FI_2022_b1`); EUROMODin tietokuvauksia (DRD) on kummallekin oma, esim. `DRD_FI_2022_b1.xls` ja `DRD_FI_2022_b1_2015_03_e2.xls`. Loppuosa esiintyy vain aineistoissa, joilla `readXVariables = yes` ja `coicopVersion = 2003`. Koodien `03` ja `e2` merkitystä ei ole vahvistettu; `e2` on todennäköisesti laajennuksen versio (vrt. `FI_2010_a2_2010_03_e1`, jonka pohjana on HBS 2010). Työn tarjonnan putki käyttää laajennettua versiota, koska vain se on rekisteröity malliin; kulutusmuuttujia se ei käytä. Palvelimen `Input/`-kansiossa on lisäksi sen koko vuoden kopio `FI_2022_b1_2015_03_e2_fy.txt`, jonka `input_processing/labour_supply/do-files_FI/donors_fullyear_FI.do` kirjoittaa ja jolla donorit ajetaan (CHANGES 937).
+There is no dataset collected in 2023.
 
-Oikeat aineistot järjestelmittäin 2019–2026 (`*` = bestMatch; ilman `hhot`-aineistoja; kaikissa lisäksi `FI_training_data`, `FI_2010_a2_2010_03_e1` ja `FI_2015_a3_2015_03_e2`):
+**The suffix `_2015_03_e2`.** It marks a dataset into which household consumption from the Household Budget Survey (HBS) 2015 has been imputed, for simulating indirect taxes.
+- EUROMOD's country report (Finland 2022–2025) describes dataset `FI_2024_b1_2015_03_e2` this way.
+- The extension's `xs*` variables (COICOP categories) and other `x` variables (`xhc`, `xmp`, `xpp` etc.) also appear in the output files.
+- The persons, the ids and the EU-SILC-based variables are the same as in the base dataset (e.g. `FI_2022_b1`). EUROMOD's data descriptions (DRD) exist for both, e.g. `DRD_FI_2022_b1.xls` and `DRD_FI_2022_b1_2015_03_e2.xls`.
+- The suffix appears only in datasets with `readXVariables = yes` and `coicopVersion = 2003`.
+- The meaning of the codes `03` and `e2` has not been confirmed. `e2` is probably the extension's version (compare `FI_2010_a2_2010_03_e1`, which is based on HBS 2010).
 
-| Järjestelmä | Muut liitetyt aineistot |
+The labour supply pipeline uses the extended version, because only it is registered in the model. It does not use the consumption variables. The FI team's `<em_models>/Input/` also has the dataset's full-year copy `FI_2022_b1_2015_03_e2_fy.txt`. `input_processing/labour_supply/do-files_FI/donors_fullyear_FI.do` writes it, and the donors are run on it (section 7).
+
+Real datasets by system, 2019–2026 (`*` = best match; without the `hhot` datasets; every system also has `FI_training_data`, `FI_2010_a2_2010_03_e1` and `FI_2015_a3_2015_03_e2`):
+
+| System | Other datasets defined for it |
 |---|---|
 | `FI_2019` | `FI_2017_a2`, `FI_2018_a1`, `FI_2019_a1`, `FI_2019_a1_2015_03_e2`, `FI_2020_b1_2015_03_e2`* |
 | `FI_2020` | `FI_2018_a1`, `FI_2019_a1`, `FI_2019_a1_2015_03_e2`, `FI_2020_b1_2015_03_e2`, `FI_2021_b1_2015_03_e2`* |
@@ -180,55 +187,63 @@ Oikeat aineistot järjestelmittäin 2019–2026 (`*` = bestMatch; ilman `hhot`-a
 | `FI_2025` | `FI_2024_b1_2015_03_e2`* |
 | `FI_2026` | `FI_2024_b1_2015_03_e2`* |
 
-EUROMODin bestMatch on siis se aineisto, jonka tulovuosi on järjestelmän vuosi; jos sellaista ei ole, uusin sitä edeltävä (`FI_2022` → `FI_2022_b1`, koska keruuvuoden 2023 aineistoa ei ole; `FI_2024`–`FI_2026` → `FI_2024_b1`). Regression 11 uusi putki käyttää `FI_2022_b1_2015_03_e2` + `FI_2021` (`00A_master_conditions_FI.do`: `file_input`, `policy_year`; käyttäjän päätös 2026-09-28, koska 2024-aineisto on vielä keskeneräinen).
+So EUROMOD's best match is the dataset whose income year is the system's year. If there is none, it is the latest one before it: `FI_2022` → `FI_2022_b1`, since there is no dataset collected in 2023; `FI_2024`–`FI_2026` → `FI_2024_b1`.
+
+The new pipeline of regression 11 uses `FI_2022_b1_2015_03_e2` with system `FI_2021` (`00A_master_conditions_FI.do`: `file_input`, `policy_year`). This is the user's decision of 28 September 2026, because the 2024 dataset is not yet complete.
 
 ---
 
-## 5. Donoriajo
+## 5. The donor run
 
-### Miksi kaikki vuodet ajetaan samalla aineistolla
+### Why every year is run on the same dataset
 
-`TaxDonorDataParser.constructAggregateTaxDonorPopulationCSVfile` yhdistää vuositiedostot **sarakkeittain rivipositiona**, ei id:n perusteella: politiikasta riippumattomat muuttujat luetaan vain ensimmäisestä tiedostosta, politiikkariippuvaiset jokaisesta erikseen. Rivin *i* on siis oltava sama henkilö joka tiedostossa. `TaxDonorDataParser.java:510` tarkistaa tämän rivimäärästä ja keskeyttää ajon:
+`TaxDonorDataParser.constructAggregateTaxDonorPopulationCSVfile` combines the yearly files **column by column, by row position**, not by id. It reads the variables that do not depend on the policy from the first file only, and the policy-dependent ones from each file. So row *i* must be the same person in every file. The same method checks this from the number of rows and stops the run:
 
 ```
-ERROR - the EUROMOD policy scenario textfile <nimi>.txt has N rows, which is not the
-same number as at least one other EUROMOD .txt file!
+ERROR - the EUROMOD policy scenario textfile <name>.txt has N rows, which is not the same number as at least one other EUROMOD .txt file!  All files must have the same number of rows (each row corresponds to a different person / agent)!
 ```
 
-EUROMODin oma käytäntö on päinvastainen: jokainen politiikkavuosi ajetaan sen omalla best match -aineistolla, jolloin rivimäärät vaihtelevat. SimPathsin donorirakenne vaatii kiinteän väestön, jotta politiikkamuutoksen vaikutus erottuu väestön muutoksesta.
+EUROMOD's own practice is the opposite: each policy year is run on its own best-match dataset, so the number of rows varies. SimPaths' donor structure needs a fixed population, so that the effect of a policy change is not mixed with a change in the population.
 
-### Ajo
+### The run
 
-Valmis skripti: `tools/euromod_donor_run_FI.R` (2026-12-01). Sen alussa on asetusosio: aineisto (`DATASET`, oletuksena `FI_2022_b1_2015_03_e2`), vuodet (`YEARS`, oletuksena 2011–2025), syötetiedosto (`INPUT_FILE`, oletuksena aineiston koko vuoden kopio `_fy`) ja polut (ympäristömuuttujista, kohta 2). Skripti ensin tarkistaa, että järjestelmä–aineisto-parit on määritelty. Sitten se ajaa vuodet, tarkistaa kansion kaikkien tiedostojen rivimäärät ja sarakkeet ja tulostaa SimPathsin jatkovaiheet. Alla on sen ydin:
+The script `tools/euromod_donor_run_FI.R` makes the donor set. Its configuration section at the top sets:
+- the dataset, `DATASET` (default `FI_2022_b1_2015_03_e2`);
+- the years, `YEARS` (default 2011–2025);
+- the input file, `INPUT_FILE` (default the dataset's full-year copy, `<em_models>/Input/<DATASET>_fy.txt`; `NA` = EUROMOD's own dataset);
+- `OVERWRITE` (default `FALSE`: the script stops if the output folder already has a file for a year);
+- the paths, from the environment variables (section 2).
+
+The script first checks that the model has the systems, and stops if one is missing. It lists the years for which the dataset is not defined as a pair, and runs them all the same (section 4). It then runs the years, checks the number of rows and the columns of every file in the output folder, and prints the next steps in SimPaths. Its core:
 
 ```r
-DATASET <- "FI_training_data"                # tai "FI_2022_b1_2015_03_e2" oikealle ajolle (skripti lukee sen _fy-kopion)
+DATASET <- "FI_training_data"                # or "FI_2022_b1_2015_03_e2" for the real run
 OUT     <- file.path(Sys.getenv("SIMPATHSFI_EUROMOD_OUT"), paste0("output_", DATASET))
 dir.create(OUT, showWarnings = FALSE)
 
-data <- fi$load_data(DATASET)                # sama aineisto kaikille vuosille
+data <- fi$load_data(DATASET)                # the same dataset for every year
 
 for (v in 2011:2024) {
   fi$systems[paste0("FI_", v)]$run(data, DATASET, outputpath = OUT, verbose = FALSE)
 }
 ```
 
-Tuloshakemisto nimetään aineiston mukaan ja polku johdetaan samasta muuttujasta. Tämä ei ole kosmetiikkaa: tiedostonimet tulevat systeemin nimestä (`fi_2011_std.txt`), joten kahdella eri aineistolla ajettua settiä ei voi erottaa toisistaan tiedostotasolla — vain hakemiston nimi kertoo kumpi on kumpi. Polun johtaminen `DATASET`-muuttujasta estää myös sen, että uusi ajo kirjoittuisi vanhan päälle.
+The output folder is named after the input: `output_<DATASET>` for EUROMOD's own dataset, and `output_<file name without .txt>` for an input file. The real set's folder is therefore `<SIMPATHSFI_EUROMOD_OUT>/output_FI_2022_b1_2015_03_e2_fy/`. This is not cosmetic. The file names come from the system's name (`fi_2011_std.txt`), so two sets run on different datasets cannot be told apart by their files: only the folder name tells which is which. Naming the folder after the input also keeps a new run from overwriting an old one.
 
-Tiedostonimet tulevat EUROMODin standardi-outputfunktiosta (`Output_Std`) ja ovat **pieniä kirjaimia**: `fi_2011_std.txt` … `fi_2024_std.txt`. `input/FI/EUROMODpolicySchedule.xlsx` on kirjoitettu vastaamaan tätä, samoin kuin PL:n oma aikataulu. Linux on kirjainkokoherkkä, joten nimien on täsmättävä tarkalleen.
+The file names come from EUROMOD's standard output function (`Output_Std`) and are in **lower case**: `fi_2011_std.txt` … `fi_2025_std.txt`. `input/FI/EUROMODpolicySchedule.xlsx` is written to match them, as is PL's own schedule. Linux is case-sensitive, so the names must match exactly.
 
-Tarkistus:
+Check:
 
 ```r
 f <- list.files(OUT, pattern = "^fi_[0-9]{4}_std\\.txt$", full.names = TRUE)
-table(sapply(f, function(x) length(readLines(x))))   # yksi ainoa arvo
+table(sapply(f, function(x) length(readLines(x))))   # a single value
 ```
 
 ---
 
-## 6. Jälkikäsittely: puuttuvat sarakkeet
+## 6. Post-processing: missing columns
 
-Harjoitusdatasta tuotetusta outputista puuttuu `dct` (maakoodi), joka on pakollinen myös harjoitustilassa (`TaxDonorParserTraining.DONOR_STATIC_VARIABLES_TRAINING`). Lisää se tekstitasolla, jolloin lukuformaatit säilyvät muuttumattomina:
+The output made from the training data lacks `dct` (the country code). It is required also in training mode (`TaxDonorParserTraining.DONOR_STATIC_VARIABLES_TRAINING`). Add it as text, so that the number formats stay as they are:
 
 ```bash
 cd "$SIMPATHSFI_EUROMOD_OUT/output_FI_training_data"
@@ -237,27 +252,27 @@ for f in fi_20{11..24}_std.txt; do
 done
 ```
 
-`dct = 4` on Suomen EUROMOD-maakoodi (`Country.java`).
+`dct = 4` is Finland's EUROMOD country code (`Country.java`).
 
-### Aluemuuttuja: `drgn1` vs. `drgn2`
+### Region variable: `drgn1` vs `drgn2`
 
-EUROMODin FI-donoriaineistossa `drgn1` (NUTS1) saa koko Manner-Suomelle arvon 1 eikä sisällä alueellista vaihtelua; aito nelitasoinen NUTS2-jako (FI19, FI1B, FI1C, FI1D) on `drgn2`:ssa. Java lukee tämän maakohtaisesti `Country.getRegionVariableName()`-getteristä.
+In EUROMOD's FI donor data, `drgn1` (NUTS1) is 1 for all of mainland Finland, so it has no regional variation. The real division into four NUTS2 regions (FI19, FI1B, FI1C, FI1D) is in `drgn2`. Java takes the variable's name by country, from `Country.getRegionVariableName()`.
 
-| Ajotapa | Aluesarake |
+| Mode | Region column |
 |---|---|
-| `-t true` (harjoitus) | ei lueta lainkaan — kumpikaan ei tarvita |
-| ilman `-t` (oikea) | `drgn2` on pakollinen; `drgn1` ei enää tarvita |
+| `-t true` (training) | not read at all; neither is needed |
+| without `-t` (real data) | `drgn2` must be there (a missing column is not reported at once; the run fails later); `drgn1` is no longer needed |
 
-> **Nimitörmäys:** Stata-puolen `02_create_variables_FI.do` rakentaa EU-SILC:stä muuttujan nimeltä `drgn1`, joka kuitenkin sisältää samat neljä NUTS2-aluetta. Sama nimi tarkoittaa siis eri asiaa donoritiedostossa kuin mallin lähtöväestössä.
+> **Name clash:** on the Stata side, `02_create_variables_FI.do` builds a variable called `drgn1` from EU-SILC, which holds the same four NUTS2 regions. So the same name means different things in the donor file and in the model's starting population.
 
 ---
 
-## 7. Tiedostojen sijoitus
+## 7. Placing the files
 
-Valmiit donoritiedostot siirretään Linux-palvelimen koodikansioon. **Harjoitussetti:**
+Copy the finished donor files into the repository folder `<path_repo_FI>`. SimPaths reads them from `input/FI/EUROMODoutput/` in the folder where it runs. The files are licensed data and are never committed. **The training set:**
 
 ```
-$SIMPATHSFI_REPO/input/FI/EUROMODoutput/training/
+<path_repo_FI>/input/FI/EUROMODoutput/training/
 ```
 
 ```bash
@@ -267,108 +282,108 @@ cp "$SIMPATHSFI_EUROMOD_OUT"/output_FI_training_data/fi_20{11..24}_std.txt "$DES
 ls "$DEST" | wc -l      # 14
 ```
 
-Oikea (lisensoitu) donorisetti menee vastaavasti yhtä tasoa ylemmäs, `training/`-hakemiston sijaan:
+The real (licensed) donor set goes one level up, instead of `training/`:
 
 ```
-$SIMPATHSFI_REPO/input/FI/EUROMODoutput/
+<path_repo_FI>/input/FI/EUROMODoutput/
 ```
 
-`Parameters.getEuromodOutputDirectory()` valitsee näiden välillä `-t`-lipun perusteella.
+`Parameters.getEuromodOutputDirectory()` chooses between the two by the `-t` flag.
 
-**Mitkä tiedostot luetaan (tarkistettu `SimPathsStart.java`:sta ja `Parameters.java`:sta 2026-12-01):** donorit rakennetaan aina niistä `input/FI/EUROMODpolicySchedule.xlsx`:n riveistä, joilla on aloitusvuosi. Rivi ilman aloitusvuotta jätetään pois.
-- **Setup ilman GUI:ta (`-Setup`):** aikataulu luetaan sellaisenaan.
-- **GUI:n aloitusikkuna:** aikataulutaulukossa näkyvät hakemiston kaikki `.txt`-tiedostot (paitsi `_EMHeader.txt`-päätteiset). Aikataulussa jo olevat saavat sieltä vuotensa, uudet jäävät tyhjiksi ja siis pois, ellei niille kirjoiteta vuotta. Taulukko tallennetaan aikatauluksi.
-- **Valitsin `--rewrite-policy-schedule`:** aikataulu kirjoitetaan uudelleen hakemiston kaikista `.txt`-tiedostoista, ja aloitusvuosi otetaan tiedostonimestä. Ylimääräiset tiedostot tulevat siis mukaan, ja `TaxDonorDataParser` keskeyttää Setupin erisuuruisten rivimäärien takia.
+**Which files are read** (checked in `SimPathsStart.java` and `Parameters.java` on 1 December 2026, and again on 23 December 2026). The donors are always built from the rows of `input/FI/EUROMODpolicySchedule.xlsx` that have a start year. A row without a start year is left out.
+- **Setup without the GUI (`-Setup`):** the schedule is read as it is.
+- **The GUI's start window:** the schedule table shows every `.txt` file in the folder, except those ending in `_EMHeader.txt`. Files already in the schedule get their years from it. New files stay empty, and so are left out, unless a year is written for them. The table is saved as the schedule.
+- **The option `--rewrite-policy-schedule`:** the schedule is rewritten from every `.txt` file in the folder, and the start year is taken from the file name. Extra files are therefore included, and `TaxDonorDataParser` stops the setup because the numbers of rows differ.
 
-Siksi hakemistossa kannattaa pitää vain saman aineiston vuositiedostot.
+So keep only one dataset's yearly files in the folder.
 
-**Nykyinen oikea donorisetti (tarkistettu 16.12.2026):**
-- aineisto `FI_2022_b1_2015_03_e2` (EU-SILC, keruu 2022, tulot 2021), ajettu sen koko vuoden kopiolla `FI_2022_b1_2015_03_e2_fy` (CHANGES 937);
-- 15 tiedostoa `fi_2011_std.txt` … `fi_2025_std.txt`, muokattu 7.12.2026 klo 11.23 (ajon 20261215140355 diagnostiikkaraportti);
-- jokaisessa tiedostossa on 21 567 riviä, eli otsikko ja 21 566 henkilöä (`wc -l` 16.12.2026 build-peilissä `$SIMPATHSFI_BUILD/input/FI/EUROMODoutput/`);
-- `EUROMODpolicySchedule.xlsx` listaa vain vuodet 2011–2024, joten Setup ei ota `fi_2025_std.txt`:tä mukaan, ennen kuin aikatauluun lisätään sen rivi;
-- ajon koodiversiota ei ole kirjattu: `donors_fullyear_FI.do`:ta muutettiin vielä 7.–8.12. (CHANGES 938, 939 ja 943), joten on tarkistamatta, tehtiinkö tiedostot nykyisillä säännöillä.
+**The current real donor set (checked 16 December 2026):**
+- dataset `FI_2022_b1_2015_03_e2` (EU-SILC, collected 2022, incomes 2021), run on its full-year copy `FI_2022_b1_2015_03_e2_fy`, which `donors_fullyear_FI.do` writes;
+- 15 files `fi_2011_std.txt` … `fi_2025_std.txt`, dated 7 December 2026;
+- every file has 21 567 lines: the header and 21 566 persons;
+- `EUROMODpolicySchedule.xlsx` lists only 2011–2024, so the setup does not include `fi_2025_std.txt` until the schedule has a row for it;
+- the version of the code used for the run was not recorded. `donors_fullyear_FI.do` was changed again on 7–8 December 2026, so it has not been checked whether the files were made with the current rules.
 
-Edellinen setti ajettiin 14.9.2026 aineistolla `FI_2021_b1_2015_03_e2` (EU-SILC, keruu 2021, tulot 2020): 14 tiedostoa `fi_2011_std.txt` … `fi_2024_std.txt`, 22 360 henkilöä, tuloskansio `$SIMPATHSFI_EUROMOD_OUT/output_FI_2021_b1_2015_03_e2/`.
+The previous set was run on 14 September 2026 on dataset `FI_2021_b1_2015_03_e2` (EU-SILC, collected 2021, incomes 2020): 14 files `fi_2011_std.txt` … `fi_2024_std.txt`, 22 360 persons, output folder `<SIMPATHSFI_EUROMOD_OUT>/output_FI_2021_b1_2015_03_e2/`.
 
-Kansiossa oli 1.12.2026 lisäksi viisi vanhempaa tiedostoa 27.8.2026: `fi_2007`–`fi_2009_std.txt`, `FI_2010_std.txt` ja `FI_2025_std.txt`. Niiden rivimäärät poikkeavat setistä: 26 482 (2007–2008), 27 010 (2009–2010) ja 21 057 (2025). Ne on siis ajettu kunkin vuoden omalla aineistolla, todennäköisesti ryhmälevyn kokoelmasta. Aikataulu ei listaa niitä, eikä GUI ota niitä mukaan ilman aloitusvuotta. `--rewrite-policy-schedule` kuitenkin ottaisi, joten ne kannattaa siirtää pois kansiosta (ks. kohta 8). Build-peilin kansiossa ei 16.12.2026 ollut tiedostoja `fi_2007`–`fi_2009_std.txt`; isokirjaimisia `FI_2010_std.txt` ja `FI_2025_std.txt` ei tarkistettu.
+On 1 December 2026, `<path_repo_FI>/input/FI/EUROMODoutput/` also had five older files dated 27 August 2026: `fi_2007_std.txt` – `fi_2009_std.txt`, `FI_2010_std.txt` and `FI_2025_std.txt`. Their numbers of rows differ from the set: 26 482 (2007–2008), 27 010 (2009–2010) and 21 057 (2025). So each was run on its own year's dataset. The schedule does not list them, and the GUI does not include them without a start year. `--rewrite-policy-schedule` would include them, though, so they should be moved out of the folder (section 8). On 16 December 2026, `<SIMPATHSFI_BUILD>/input/FI/EUROMODoutput/` no longer had `fi_2007_std.txt` – `fi_2009_std.txt`; the upper-case `FI_2010_std.txt` and `FI_2025_std.txt` were not checked.
 
-Kumpaakaan aineistoa **ei viedä GitHubiin** — ks. `CLAUDE.md`:n "Data access".
+Neither dataset **goes to GitHub**: see README, ["Data access and sharing"](README.md#data-access-and-sharing).
 
 ---
 
-## 8. Nykytila ja avoimet asiat
+## 8. Status and open items
 
-| Asia | Tila |
+| Item | Status |
 |---|---|
-| Konnektori asennettu ja toimii R:stä | valmis |
-| EUROMOD-malli J2.54+ purettu | valmis |
-| Harjoitusdonorit 14 vuodelle, identtinen rivimäärä (7 483) | valmis |
-| `dct`-sarakkeen lisäys | tehtävä ajon jälkeen |
-| `input/FI/EUROMODpolicySchedule.xlsx` vastaa tiedostonimiä | valmis |
-| **Oikea donorisetti** | valmis 7.12.2026: `FI_2022_b1_2015_03_e2`:n koko vuoden kopio, 15 tiedostoa (2011–2025), 21 566 henkilöä (kohta 7) |
-| Vuosi 2025 `EUROMODpolicySchedule.xlsx`:ään | tehtävä: aikataulussa on vain 2011–2024 |
-| Setup-ajo | ajettu; simulaatiot alkavat vuodesta 2011 |
-| Vanhat, muilla aineistoilla ajetut tiedostot `input/FI/EUROMODoutput/`-kansiossa (2007–2010, 2025) | siirrettävä pois verkkokansiosta `input`-hakemiston ulkopuolelle: `--rewrite-policy-schedule` ottaisi ne mukaan, ja GUI näyttää ne aikataulutaulukossa |
+| Connector installed and working from R | done |
+| EUROMOD model J2.54+ unzipped | done |
+| Training donors for 14 years, the same number of rows (7 483) | done |
+| Adding the `dct` column | to do after the run |
+| `input/FI/EUROMODpolicySchedule.xlsx` matches the file names | done |
+| **Real donor set** | done 7 December 2026: the full-year copy of `FI_2022_b1_2015_03_e2`, 15 files (2011–2025), 21 566 persons (section 7) |
+| Year 2025 into `EUROMODpolicySchedule.xlsx` | to do: the schedule has only 2011–2024 |
+| Setup run | done; simulations start in 2011 |
+| Old files run on other datasets in `<path_repo_FI>/input/FI/EUROMODoutput/` (2007–2010, 2025) | to move out of `input/`: `--rewrite-policy-schedule` would include them, and the GUI shows them in the schedule table |
 
-Ryhmälevyllä oleva valmis donorikokoelma (kansio `EUROMOD data/output datat/`) **ei kelpaa sellaisenaan**: sen 19 tiedoston rivimäärät vaihtelevat vuosittain (25 371 … 27 143), koska jokainen politiikkavuosi on ajettu omalla best match -aineistollaan. Ne on tuotettava uudelleen yhdellä yhteisellä aineistolla.
+An earlier donor collection on the project's group drive **cannot be used as it is**. The numbers of rows of its 19 files vary by year (25 371 … 27 143), because each policy year was run on its own best-match dataset. The files must be made again on one common dataset.
 
 ---
 
-## 9. Asumistuki ja toimeentulotuki FI_2021-järjestelmässä
+## 9. Housing allowance and social assistance in system FI_2021
 
-*Kirjattu 2026-10-15.* Lähde: `em_unemp_vars_FI.py --policies '^(bho|bsa)'` (käyttäjän ajo 15.10., malli J2.54+). Euromäärät ovat kuukausitasolla, ellei toisin mainita. Kuvaus on tehty työn tarjonnan putken tarpeisiin, eli siihen, miten tuet muuttuvat tuntivaihtoehtojen välillä.
+*Recorded 15 October 2026.* Source: `em_unemp_vars_FI.py --policies '^(bho|bsa)'` (the user's run of 15 October 2026, model J2.54+). Amounts are monthly unless stated otherwise. The description was made for the labour supply pipeline, that is, for how the benefits change between the hours alternatives.
 
-### Yleinen asumistuki (`bho00_fi`)
+### General housing allowance (`bho00_fi`)
 
-- **Yksikkö** on kotitalous (`tu_household_fi`). Tukeen ovat oikeutettuja hallintamuodot `amrtn01` = 1, 2 ja 3.
-- **Hyväksyttävät asumismenot:**
-  - vuokralaiset: vuokra `xhcrt`
-  - omistajat: hoitokulut `xhcot` miinus normatiivinen vesi (19 € henkilöä kohden) ja lämmitys (41 € + 14 € jokaista lisähenkilöä kohden, kuntaryhmässä 4 hieman enemmän), lisäksi 73 % asuntolainan koroista (`xhcmomi`) ja normatiivinen ylläpito 97 / 117 / 147 / 174 € (1–4 henkeä) + 53 € jokaista seuraavaa henkeä kohden
-- **Enimmäismenot** (1–4 henkeä, ja lisäsumma jokaista seuraavaa henkeä kohden):
-  - `drgn2` = 2: kuntaryhmien 1 ja 2 keskiarvo, esim. 1 henkeä (520 + 503) / 2 ≈ 512 €
-  - muut: ryhmien 3 ja 4 keskiarvo, esim. 1 henkeä (399 + 352) / 2 ≈ 376 €
-  - omistajilla osittaiset katot: 30 % ja 70 % enimmäismenoista (funktiot 18–20)
-- **Tulot** (`il_bho00`) ovat bruttotuloja:
-  - ansiot `ils_earns`
+- **Unit:** the household (`tu_household_fi`). The tenure types `amrtn01` = 1, 2 and 3 are eligible.
+- **Accepted housing costs:**
+  - tenants: the rent `xhcrt`
+  - owners: the maintenance charges `xhcot`, minus normative water (19 € per person) and heating (41 € + 14 € for each further person, a little more in municipality group 4); plus 73 % of the mortgage interest (`xhcmomi`) and normative upkeep of 97 / 117 / 147 / 174 € (1–4 persons) + 53 € for each further person
+- **Maximum costs** (1–4 persons, and an extra amount for each further person):
+  - `drgn2` = 2: the mean of municipality groups 1 and 2, e.g. for 1 person (520 + 503) / 2 ≈ 512 €
+  - others: the mean of groups 3 and 4, e.g. for 1 person (399 + 352) / 2 ≈ 376 €
+  - owners have partial caps: 30 % and 70 % of the maximum costs (functions 18–20)
+- **Income** (`il_bho00`) is gross income:
+  - earnings `ils_earns`
   - `kfb`, `ypp`, `ypr`, `ypt`
-  - eläkkeet `poa00`, `pdi00`, `psu`
-  - simuloidut työttömyysetuudet `bunct_s`, `bunnc_s`, `bunmt_s` sekä `bunot`
-  - muut etuudet: `bhl`, `bma`/`bma_s`, `bfapl_s`, `bpa_s`, `bcc_s`, `pmmtu_s`
-- **Ansiotulovähennys** henkilöä kohden: min(`yem` + `yse`, 300 €).
-- **Perusomavastuu** = 0,42 × (tulot − ansiotulovähennys − 606 − 100 × aikuiset − 224 × lapset), vähintään 0. Jos tulos on enintään 10 €, perusomavastuu on 0.
-- **Tuki** = 0,80 × (hyväksyttävät menot − perusomavastuu). Tuki maksetaan, jos se on yli 15 € eikä kotitalous saa eläkkeensaajan asumistukea.
-- **Marginaalivaikutus:** ansioeuro 300 euron jälkeen pienentää tukea 0,8 × 0,42 = 0,336 €, ja työttömyysetuuseuro samoin 0,336 € heti ensimmäisestä eurosta.
+  - pensions `poa00`, `pdi00`, `psu`
+  - the simulated unemployment benefits `bunct_s`, `bunnc_s`, `bunmt_s`, and `bunot`
+  - other benefits: `bhl`, `bma`/`bma_s`, `bfapl_s`, `bpa_s`, `bcc_s`, `pmmtu_s`
+- **Earned income deduction** per person: min(`yem` + `yse`, 300 €).
+- **Basic deductible** = 0.42 × (income − earned income deduction − 606 − 100 × adults − 224 × children), at least 0. If the result is 10 € or less, the basic deductible is 0.
+- **Allowance** = 0.80 × (accepted costs − basic deductible). It is paid if it is over 15 € and the household does not receive the pensioners' housing allowance.
+- **Marginal effect:** each euro of earnings above 300 € lowers the allowance by 0.8 × 0.42 = 0.336 €. Each euro of unemployment benefit lowers it by the same 0.336 €, from the first euro.
 
-### Eläkkeensaajan asumistuki (`bhope_fi`)
+### Pensioners' housing allowance (`bhope_fi`)
 
-- **Kenelle:** henkilöllä on vanhuus- tai työkyvyttömyyseläkettä ja `liwmy` = 0, tai hän saa leskeneläkettä (`psu`) tai `pmmtu_s`:ää.
-- **Tuki** on 85 % (asumismenot − 618,73 €/v).
-- **Tulovähennys:** tuloista rajan ylittävä osa vähennetään 41,3 %:n kertoimella. Raja on esim. 9 334 €/v yksin asuvalla.
-- **Tulokäsite** on sama kuin yleisessä asumistuessa, mutta mukana on myös opintotuki `bed00_s`.
+- **Who:** a person who has an old-age or disability pension and `liwmy` = 0, or who receives a survivor's pension (`psu`) or `pmmtu_s`.
+- **Allowance:** 85 % of (housing costs − 618.73 €/year).
+- **Income reduction:** the part of income above a limit is deducted at 41.3 %. The limit is e.g. 9 334 €/year for a person living alone.
+- **Income** as in the general housing allowance, but the study grant `bed00_s` is included too.
 
-### Perustoimeentulotuki (`bsa00_fi`)
+### Basic social assistance (`bsa00_fi`)
 
-- **Yksikkö** on perhe (`tu_family18_fi`).
-- **Perusosa** on 504,06 € × kerroin:
-  - yksin asuva 1,00; yksinhuoltaja 1,14
-  - muu aikuinen 0,85; vanhempien luona asuva 18 vuotta täyttänyt 0,73
-  - lapset: 10–17-vuotias 0,70, alle 10-vuotias 0,63
-  - toisen lapsen osuudesta vähennetään 5 %, kolmannen ja sitä seuraavien 10 %
-- **Asumismenot** `xhc`, katto koon ja alueen mukaan:
-  - `drgn2` = 2: 669 / 812 / 935 / 1 027 € + 118 € jokaista lisähenkeä kohden
-  - muut: 498 / 613 / 712 / 788 € + 98 €
-- **Tulot** (`il_bsa00`) ovat nettotuloja:
-  - veronalaiset ansio- ja pääomatulot (`il_tinnaty`, `il_tiniyty`; myös veronalaiset etuudet, kuten työttömyysetuudet) miinus verot ja sosiaalivakuutusmaksut
-  - lisäksi `bho00_s`, `bhope_s`, lapsilisä `bch_s`, `yiynt`, `bedot`, `bfaot` sekä syötteen havaitut `bsaot` ja `bhoot`
-- **Etuoikeutettu osa:** 20 % nettoansioista, enintään 150 € henkilöä kohden. Työtulosta (`il_tinnatywk`) vähennetään kuitenkin *kaikki* verot ja maksut, joten muitakin tuloja saavilla suojattu osuus jää hieman lain mukaista pienemmäksi.
-- **Tuki** = max(0, perusosa + asumismenot + etuoikeutettu osa + lasten ylimenevät tulot − nettotulot).
-- **Marginaalivaikutus:** nettotuloeuro pienentää tukea 1 €. Ansioilla vaikutus on noin 0,80 €, kun suojattu osa (enintään 150 €) otetaan huomioon.
-- **Avoin kysymys:** vakio `$bsa00_BTA_rate` = 0,71 on määritelty funktiossa 18, mutta sen käyttö (todennäköisesti käyttöasteen säätö) ei näy tulosteessa. Tarkistetaan listasta `bho_bsa_vars_off.csv`.
+- **Unit:** the family (`tu_family18_fi`).
+- **Basic amount:** 504.06 € × a factor:
+  - living alone 1.00; single parent 1.14
+  - other adult 0.85; person aged 18 or over living with their parents 0.73
+  - children aged 10–17 0.70, under 10 0.63
+  - the second child's share is reduced by 5 %, the third and later children's by 10 %
+- **Housing costs** `xhc`, capped by household size and region:
+  - `drgn2` = 2: 669 / 812 / 935 / 1 027 € + 118 € for each further person
+  - others: 498 / 613 / 712 / 788 € + 98 €
+- **Income** (`il_bsa00`) is net income:
+  - taxable earned and capital income (`il_tinnaty`, `il_tiniyty`; this includes taxable benefits such as unemployment benefits) minus taxes and social insurance contributions
+  - plus `bho00_s`, `bhope_s`, child benefit `bch_s`, `yiynt`, `bedot`, `bfaot`, and the observed `bsaot` and `bhoot` from the input data
+- **Protected part:** 20 % of net earnings, at most 150 € per person. However, *all* taxes and contributions are deducted from work income (`il_tinnatywk`). So for people who also have other income, the protected part is a little smaller than the law's.
+- **Assistance** = max(0, basic amount + housing costs + protected part + children's excess income − net income).
+- **Marginal effect:** each euro of net income lowers the assistance by 1 €. For earnings the effect is about 0.80 €, given the protected part (at most 150 €).
+- **Open question:** the constant `$bsa00_BTA_rate` = 0.71 is defined in function 18, but its use (probably a take-up adjustment) does not show in the output. To be checked from the list `bho_bsa_vars_off.csv`.
 
-### Merkitys työn tarjonnan malleille L1–L7
+### What this means for the labour supply models L1–L7
 
-- **Toimeentulotuen saajan lisätyö nostaa käytettävissä olevaa tuloa vähän.** Kun tunnit nousevat 0:sta 17:ään, nettoansioista menee noin 80 % toimeentulotukeen. Asumistuen pieneneminen korvautuu toimeentulotuessa, koska asumistuki lasketaan siinä tuloksi.
-- **Työttömyysetuus syrjäyttää osittain muut tuet.** 0 tunnin työttömyysetuus pienentää asumistukea 0,336 € euroa kohden ja toimeentulotukea koko nettomäärän verran.
-- **Soviteltu päiväraha menee molempiin tukiin,** koska ne laskevat simuloiduista `bun*_s`-muuttujista samassa ajossa.
-- **Asumismenot tulevat syötteestä** (`xhc`, `xhcrt`, `xhcot`, `xhcmomi`) ja ovat samat kaikissa tuntivaihtoehdoissa.
+- **Extra work raises the disposable income of a person on social assistance only a little.** When hours rise from 0 to 17, about 80 % of the net earnings is lost in lower social assistance. A fall in the housing allowance is made up in social assistance, because the housing allowance counts as income there.
+- **Unemployment benefit partly replaces the other benefits.** At 0 hours, each euro of unemployment benefit lowers the housing allowance by 0.336 € and social assistance by its full net amount.
+- **The adjusted unemployment allowance goes into both benefits,** because both are computed from the simulated `bun*_s` variables in the same run.
+- **Housing costs come from the input data** (`xhc`, `xhcrt`, `xhcot`, `xhcmomi`) and are the same in every hours alternative.
