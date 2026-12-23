@@ -122,6 +122,8 @@ historian julkiseksi.
    - Alustavasta versiosta jätettiin pois myös 16 diagnostiikka- ja apuskriptiä (käyttäjän
      päätös 2026-12-23). Ne käydään läpi tammikuussa: lista ja ehdotukset ovat kohdassa
      "Julkistamisen jälkeen".
+   - Myös `input/FI/VERSIONS.md` jätettiin pois (käyttäjän päätös 2026-12-23). Sen historia
+     viittaa arkiston committeihin, haaroihin ja muutoslokin merkintöihin 1–1056.
    - Pohjan versioina pidetään 17 tiedostoa, joita FI:n kansioiden nimenmuutos muutti vain
      sivuvaikutuksena (EL:n, HU:n, IT:n ja PL:n do-tiedostot, validoinnin PL-masterit,
      integraatiotesti), sekä `pom.xml` ilman THL:n Maven-repoa (build toimii ilman sitä).
@@ -721,6 +723,10 @@ on päätetty.
   | `input_processing/regression_estimates/FI/diag_08_ot_test_FI.do` | Palkkayhtälöiden pitkien tuntien testi ja vertailu StatFinin tuntiansioihin 2021; oma raportti `wages_ot_test_FI.html`. | Käydään läpi. 00A:n globaalit `w08_sf2021_*` ovat sitä varten. |
   | `tools/euromod_donor_compare_FI.R` | Kahden donoriaineiston vertailu. | Käydään läpi. |
   | `tools/simpaths_run_diagnostics.R` | Yhden SimPaths-ajon diagnostiikka tulos-CSV:istä. | Käydään läpi. Lukee 00A:ta nimellä `00A_master_conditions_FI.do`, eli käyttäjän omaa kopiota. Vain se lukee ympäristömuuttujaa `SIMPATHSFI_BUILD`. |
+
+- **`input/FI/VERSIONS.md`** jätettiin pois alustavasta versiosta (käyttäjän päätös 2026-12-23).
+  Kun regressiot on estimoitu uudelleen ja uudet Excelit tuodaan, rekisteri aloitetaan forkissa
+  uudelleen (`CLAUDE.md`, "Deployed Input Excels"). Vanha rekisteri ja sen historia jäävät arkistoon.
 
 ---
 

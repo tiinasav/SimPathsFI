@@ -6,6 +6,20 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1071)
+
+**`input/FI/VERSIONS.md` jätettiin pois alustavasta versiosta (käyttäjän päätös 23.12.2026).**
+
+- Rekisterin historia viittaa yksityisen arkiston committeihin, haaroihin ja muutoslokin merkintöihin 1–1056, joita forkissa ei ole. Rekisteri aloitetaan forkissa uudelleen tammikuun ensimmäisessä luovutuksessa, kun regressiot on estimoitu uudelleen. Vanha rekisteri jää arkistoon.
+- Maininnat päivitettiin:
+  - `CHANGES_FI_EU.md`: linkin tilalla kerrotaan, että rekisteri on toistaiseksi arkistossa ja alkaa tässä repossa uudelleen tammikuussa 2027. Samalla lause "Every change … is in CHANGES_TO_CODE.md" kertoo nyt, että loki alkaa 23.12.2026 ja aiemmat merkinnät ovat arkistossa.
+  - `CLAUDE.md`: dokumenttitaulukon rivi ja osion "Deployed Input Excels" alku.
+  - `FORK_MIGRATION.md`: alustavan forkin kuvaus ja tammikuun lista.
+  - `TODO.md`: kaksi mainintaa.
+- Mikään skripti ei lue tiedostoa.
+
+---
+
 ## 2026-12-23 (1070)
 
 **README: alun huomautus sanoo myös "Under construction" (käyttäjän kysymys 23.12.2026).**

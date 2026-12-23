@@ -19,8 +19,10 @@ scripts were not in that version. We took them later from SimPathsEU `develop`, 
   `// FI adaptation (date, author): ...`.
 - Settings are in one file: `input_processing/00A_master_conditions_FI_template.do`. Everyone runs their own copy of it,
   `00A_master_conditions_FI.do`, which also holds their own paths (README, "Your own paths").
-- Every change, with its date, is in [CHANGES_TO_CODE.md](CHANGES_TO_CODE.md) (in Finnish).
-- The input files in use are listed in [input/FI/VERSIONS.md](input/FI/VERSIONS.md) (in Finnish).
+- Every change from 23 December 2026 on, with its date, is in [CHANGES_TO_CODE.md](CHANGES_TO_CODE.md) (in Finnish).
+  Earlier entries are in the private development archive.
+- The register of which run produced each input file in `input/FI/` is kept in the private archive
+  for now. It starts again in this repository in January 2027.
 
 ## Contents
 

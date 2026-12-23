@@ -164,7 +164,7 @@ The repository uses the following Markdown documentation pages:
 | `CLAUDE.md` | Instructions for Claude Code: architecture, build, testing, branch conventions |
 | `CHANGES_TO_CODE.md` | Chronological log of all code changes with dates. This public fork's log starts at entry 1057 (2026-12-23); entries 1–1056 are in the private archive `tiinasav/SimPathsFIPrivate`, so a reference to an entry numbered up to 1056 (in this file or in code comments) points there |
 | `CHANGES_FI_EU.md` | For researchers, in plain English with short sentences: what SimPathsFI changed in SimPathsEU and why, by area, and which SimPathsEU changes made after FI's base FI takes |
-| `input/FI/VERSIONS.md` | Register of the Excel files in `input/FI/` that the user handed over: the version in use (md5, source run and settings, CHANGES entry), candidates waiting, and the history |
+| `input/FI/VERSIONS.md` | Register of the Excel files in `input/FI/` that the user handed over: the version in use (md5, source run and settings, CHANGES entry), candidates waiting, and the history. Not in the preliminary version: kept in the private archive until the register starts again here in January 2027 |
 
 When making code changes, always add an entry to `CHANGES_TO_CODE.md` with the date and a brief description.
 
@@ -208,6 +208,8 @@ Two people develop this repository: Tiina Sävilammi and Jussi. Every branch mus
   - for each remaining branch, give its founder and the commits it has that the development branch lacks (`git log --oneline origin/develop..origin/<branch>`), and ask the user what to do with it: merge it into `develop`, bring it up to date, keep it or delete it.
 
 ## Deployed Input Excels: Register in `input/FI/VERSIONS.md` (user decision 2026-12-02)
+
+**Not in the preliminary version** (user decision 2026-12-23). The register's history points to the private archive's commits and log entries, so it was left out. It starts again here at the first handover in January 2027, when the re-estimated Excels come in: create `input/FI/VERSIONS.md` anew then. Its earlier history stays in the archive.
 
 An Excel file that the user hands over to be put into `input/FI/` (a `reg_*.xlsx`, `scenario_*.xlsx` or any other model input) is, by the user's decision, the best version available at that time: the user evaluates the run before handing the file over. Keep a record of every such handover in `input/FI/VERSIONS.md`.
 

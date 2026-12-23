@@ -308,7 +308,7 @@ Testattiin, onko määräaikaisuus yhteydessä koettuun terveyteen tai elämänt
 `10_parametric_matching_process_FI.do` laskee parinmuodostuksen parametrit (`scenario_parametricMatching.xlsx`) miehistä, joilla `newMarriage == 1`. PL:ltä muuttamatta peritty ehto `(l.idpartner <= 0 | l.idpartner >= .)` on tosi myös silloin, kun henkilöllä ei ole riviä edellisessä aallossa. Koska kiertopaneelissa kenelläkään ei ole riviä ennen ensimmäistä aaltoaan, jokainen pari lasketaan ensimmäisessä aallossaan "uudeksi", vaikka se olisi asunut yhdessä vuosia.
 
 - 10B:n osio "New partnerships or first panel wave" näyttää parametrit erikseen kahdelle ryhmälle: niille, joiden edellinen aalto on havaittu (parisuhde alkanut aaltojen välillä), ja niille, joiden ei ole. Samassa raportissa on vertailu Tilastokeskuksen vihittyjen ikäeroon (StatFin 121m). Ehtoa ei ole muutettu.
-- **Päätettävä ajon jälkeen:** rajataanko otos niihin, joiden edellinen aalto on havaittu (`newm_prevobs == 1`)? Rajaus muuttaa `scenario_parametricMatching.xlsx`:n parametreja. Uusi tiedosto otetaan käyttöön `input/FI/VERSIONS.md`:n käytännön mukaan.
+- **Päätettävä ajon jälkeen:** rajataanko otos niihin, joiden edellinen aalto on havaittu (`newm_prevobs == 1`)? Rajaus muuttaa `scenario_parametricMatching.xlsx`:n parametreja. Uusi tiedosto otetaan käyttöön `CLAUDE.md`:n luovutuskäytännön mukaan ("Deployed Input Excels").
 - Tarkista samalla, käytetäänkö samaa ehtoa muualla, esim. U1:n otoksessa (`03_reg_partnership_FI.do`).
 
 ## Analyysityökalut
@@ -322,7 +322,7 @@ Repossa on useita erillisiä R-skriptejä, jotka lukevat osin samoja tiedostoja 
 | Skripti | Mitä tekee |
 |---|---|
 | `analysis/SimPathsR/` (R-paketti `simpathr`, merkintä 963; ei alustavassa versiossa) | lukee ajon tulos-CSV:t ja piirtää kuvia; HTML-raportti yhdestä ajosta ja usean ajon vertailu. Tehty kesäkuussa 2026, ei kokeiltu FI-ajon tuloksilla |
-| `tools/simpaths_run_diagnostics.R` (ei alustavassa versiossa) | yhden ajon diagnostiikka `Person.csv`:stä ja `BenefitUnit.csv`:stä: väestön tulot ja lähdöt vuosittain, tukiyksiköiden rakenne, ikäpyramidit, ajon asetukset ja syöte-Excelit `input/FI/VERSIONS.md`:tä vasten |
+| `tools/simpaths_run_diagnostics.R` (ei alustavassa versiossa) | yhden ajon diagnostiikka `Person.csv`:stä ja `BenefitUnit.csv`:stä: väestön tulot ja lähdöt vuosittain, tukiyksiköiden rakenne, ikäpyramidit, ajon asetukset ja syöte-Excelit `input/FI/VERSIONS.md`:tä (ei alustavassa versiossa) vasten |
 | `tools/euromod_donor_run_FI.R` | EUROMOD-ajo donoriaineistoksi (`fi_<vuosi>_std.txt`) |
 | `tools/euromod_donor_compare_FI.R` (ei alustavassa versiossa) | kahden donoriaineiston vertailu (koko vuoden kopio vs. EUROMODin oma aineisto) |
 | `input_processing/labour_supply/do-files_FI/diagnostics/ls_hours_donor_panel_compare_FI.R` (ei alustavassa versiossa) | donorien viikkotunnit verrattuna paneeliin toiminta-aseman, sukupuolen ja ikäryhmän mukaan |
