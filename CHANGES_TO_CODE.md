@@ -6,6 +6,23 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1059)
+
+**`.gitignore`: putken tuloskansiot ja FI:n donoripopulaatio pois commiteista (käyttäjän pyyntö 23.12.2026).**
+
+- FI:n Stata-putki kirjoittaa tuloksensa repon sisälle. Kansiot ovat `input_processing/data/`, `input_processing/log/`, `input_processing/graphs/` ja `input_processing/regression_estimates/FI/FI/`, ja raportit `input_processing/*.html` ja `input_processing/flag_descriptives.xlsx`.
+  - Osassa kansioista on henkilötason EU-SILC- tai EUROMOD-aineistoa, esimerkiksi `FI_pooled_ipop.dta`, `diag_flat_income_persons.dta` ja kansio `data/euromod_ls`.
+  - Mikään sääntö ei estänyt niitä päätymästä committiin, jos putki ajetaan git-kloonissa. Nyt ne ovat `.gitignore`ssa.
+- Samaan lisättiin:
+  - `reports/`, jonne `tools/simpaths_run_diagnostics.R` kirjoittaa raporttinsa;
+  - `input/tax_donor_population_FI.csv`, jonka setup-ajo kirjoittaa EUROMOD-donoritiedostoista. Upstream jättää muiden maiden vastaavat tiedostot jo pois.
+- Kohdistustavoitteet `input/FI/alignment_targets_*.xlsx`, joita `input/FI/DoFilesTargets/`-skriptit kirjoittavat, eivät ole säännöissä. Ne ovat käyttöön otettuja syöttötiedostoja.
+- **Tarkistus:**
+  - `git check-ignore` esimerkkipoluilla: säännöt osuvat jokaiseen tuloskansioon, mutta eivät skripteihin eivätkä `input/FI/`:n syöttötiedostoihin.
+  - Yksikään seurattu tiedosto ei osu sääntöihin: `git ls-files -ci --exclude-standard` on tyhjä.
+
+---
+
 ## 2026-12-23 (1058)
 
 **`EUROMOD_FI.md` englanniksi ja tarkistettuna. Polut kirjoitetaan kaikissa dokumenteissa samalla tavalla (käyttäjän pyyntö 23.12.2026).**

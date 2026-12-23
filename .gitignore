@@ -250,6 +250,7 @@ input/tax_donor_population_HU.csv
 input/tax_donor_population_PL.csv
 input/tax_donor_population_IT.csv
 input/tax_donor_population_EL.csv
+input/tax_donor_population_FI.csv
 
 # Integration-test golden CSVs for the REAL-DATA baseline — generated locally
 # per developer because real EUROMOD input data is not shareable. Do not commit.
@@ -264,3 +265,18 @@ __pycache__/
 # input_processing/simpathsfi_paths_FI_TEMPLATE.do and R environment files
 simpathsfi_paths_FI.do
 .Renviron
+
+# Output of the FI Stata pipeline, which is written inside the repository
+# (2026-12-23). Several of these folders hold person-level EU-SILC or EUROMOD
+# data (e.g. input_processing/data/FI_pooled_ipop.dta,
+# regression_estimates/FI/FI/data/labour_supply and data/euromod_ls), which
+# must never be committed. The reports, tables and graphs are generated
+# output: rebuild them, do not commit them.
+/input_processing/data/
+/input_processing/log/
+/input_processing/graphs/
+/input_processing/regression_estimates/FI/FI/
+/input_processing/*.html
+/input_processing/flag_descriptives.xlsx
+# Report folder of tools/simpaths_run_diagnostics.R
+/reports/
