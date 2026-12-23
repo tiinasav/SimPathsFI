@@ -62,19 +62,11 @@ CLI help: `java -jar singlerun.jar -h` or `java -jar multirun.jar -h`
 
 ### Known build issue: `mvn clean package` on a GVFS/SMB-mounted checkout
 
-A real run on a checkout living under a GVFS-mounted SMB share (`~/.gvfs/smb-share:domain=...,server=...,share=...`) fails at the `maven-compiler-plugin:testCompile` step with dozens of `cannot find symbol` / `package ... does not exist` errors, naming essentially every class the test sources import (`Person`, `SimPathsModel`, `Innovations`, `BenefitUnit`, `EducationLevel`, `Parameters`, `ManagerRegressions`, `RegressionName`, and the `simpaths.model`/`simpaths.model.enums` packages themselves) — even though the immediately preceding `compile` goal reports `Compiling 200 source files to .../target/classes` with **no errors**. The failure is **100% deterministic**: the exact same 21 errors reproduce identically across repeated runs, including with `-DskipTests` (which does not help - see below).
+This concerns only a checkout on a GVFS-mounted network share, whose path contains a colon (`smb-share:...`). There `testCompile` fails with dozens of `cannot find symbol` errors although `compile` succeeds, because the colon splits the test classpath.
 
-This is not a source-code defect (verified: every failing symbol/package genuinely exists at the expected path, and the failing test files' imports are correct) and not a repeat of the separate "invalid target release: 19" issue (a JDK-version mismatch, see the Java 19 requirement above, which produces a different, single, early error).
-
-**Confirmed root cause: a literal colon in the GVFS mount's own directory name collides with the Unix classpath separator.** GNOME's `gvfsd-smb` names the mounted directory itself `smb-share:domain=DOMAIN,server=...,share=...,user=...` — note the colon right after `smb-share`. `compile` never needs to read back `target/classes`, so it's unaffected. But `testCompile` does: `maven-compiler-plugin` builds the test classpath by joining `target/classes`'s full absolute path together with every dependency jar's path into one `File.pathSeparator`-joined (`:` on Linux) string, then passes it as `javac`'s `-classpath` argument (this happens identically whether compilation is forked or in-process - the underlying `plexus-compiler-javac`/`javac` classpath parser always treats `-classpath`'s value as a `:`-joined list, splitting on every colon it finds). Since the real path to `target/classes` itself *contains* a colon, javac's parser splits it into two bogus fragments right there, and neither resolves to the real directory - so every class the main sources just produced becomes unresolvable to the test compiler, while dependency jars from the (colon-free) local `~/.m2` cache still resolve fine, which is exactly the pattern observed (JUnit/Mockito imports are never the ones reported missing). This also explains the 100% reproducibility - it is a structural string-parsing collision, not a timing race.
-
-- **`-DskipTests` does NOT help.** It skips *running* tests (the `test` phase) but still runs `test-compile` - which is exactly the step that fails. A real run confirmed this: `mvn clean package -DskipTests` still logged `Compiling 5 source files to .../target/test-classes` and hit the identical 21 errors.
-- **Immediate unblock**: skip test *compilation* itself with `-Dmaven.test.skip=true` (this is honored by `maven-compiler-plugin`'s `testCompile` goal directly, so the goal never runs and the colon-corrupted classpath is never built):
-  ```bash
-  mvn clean package -Dmaven.test.skip=true
-  ```
-- **Durable fix**: build from any path that does not contain a colon - i.e. not the GVFS auto-mounted path. A plain local `git clone` into an ordinary local home directory works; run `mvn clean package` there (tests included, no need for `-Dmaven.test.skip`). Editing source on the GVFS-mounted checkout is still fine; only the directory the Maven build actually runs *in* (specifically, wherever `target/` ends up) needs to be colon-free.
-- Do **not** try to fix this by editing `pom.xml` test-compile ordering, forking the compiler, or adding artificial delays between phases - none of those touch the actual cause (a colon inside one classpath entry's own path), and it is an environment characteristic, not a project misconfiguration.
+- Build from a local copy whose path has no colon, such as the build mirror (see "Environment Topology" below).
+- If you must build on the mount, skip test compilation: `mvn clean package -Dmaven.test.skip=true`. `-DskipTests` is not enough.
+- Do not change `pom.xml` for this: the cause is the path, not the project.
 
 ## Architecture
 

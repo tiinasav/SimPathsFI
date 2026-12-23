@@ -6,6 +6,16 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1066)
+
+**`CLAUDE.md`: osio "Known build issue" lyhennetty (käyttäjän pyyntö 23.12.2026).**
+
+- Virhe koskee vain GVFS/SMB-verkkolevyllä olevaa kopiota, joten useimpien käyttäjien ei tarvitse tietää siitä enempää. Osiossa on nyt oire, syy yhdellä lauseella ja ohjeet: rakenna kopiosta, jonka polussa ei ole kaksoispistettä, tai ohita testien käännös (`-Dmaven.test.skip=true`); `pom.xml`:ää ei muuteta.
+- Pitkä kuvaus syystä on yksityisen arkiston `CLAUDE.md`:ssä.
+- Osion otsikko pysyi samana, joten "Environment Topology" -osion viittaus siihen toimii.
+
+---
+
 ## 2026-12-23 (1065)
 
 **`CLAUDE.md`: GUI-ajo Build and Run -osioon (käyttäjän pyyntö 23.12.2026).**
