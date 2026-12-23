@@ -6,6 +6,14 @@ This public fork started on 23 December 2026. The entries 1–1056 on the earlie
 
 ---
 
+## 2026-12-23 (1076)
+
+**README: the greeting at the end of the top notice is now "Happy holidays!" (user request 2026-12-23).**
+
+- The greeting is no longer tied to one religion. The notice's first line now ends "… The update work continues in January 2027. Happy holidays!"
+
+---
+
 ## 2026-12-23 (1075)
 
 **README: a Christmas greeting at the end of the notice at the top (user request 2026-12-23).**

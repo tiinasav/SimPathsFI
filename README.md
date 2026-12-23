@@ -1,7 +1,7 @@
 # SimPathsFI
 
 > [!IMPORTANT]
-> **Under construction: this is a preliminary version. The update work continues in January 2027. Merry Christmas!**
+> **Under construction: this is a preliminary version. The update work continues in January 2027. Happy holidays!**
 >
 > - This branch, `fi-preliminary`, is a first public snapshot of the Finnish adaptation. It is built on SimPathsEU commit `e36727f` (13 May 2026).
 > - It does not yet include SimPathsEU's later changes. Merging them, with the Java changes the merge needs, is planned for January 2027.
