@@ -6,6 +6,18 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1069)
+
+**Kehityshaara ja avoimet haarat: ohjeet `CLAUDE.md`:hen (käyttäjän päätös 23.12.2026).**
+
+- Kehityshaara: tammikuun 2027 yhdistämisestä alkaen `develop` on FI:n kehityshaara. Kehitystyö pusketaan sinne, ja valmis työ siirretään `develop`ista `main`iin. Siihen asti FI:n työ on haarassa `fi-preliminary`. Nimi `develop` on sama kuin upstreamissa ja `CLAUDE.md`:n haaraluettelossa, ja tammikuun suunnitelma yhdistää `fi-preliminary`n juuri siihen.
+- Avoimet haarat: uuden keskustelun alussa ja aina, kun haaroilla on tehtävän kannalta merkitystä (ennen yhdistämistä, puskua tai poistoa), Claude listaa avoimet haarat, joista puuttuu kehityshaaran viimeisin kehitys. Listasta jätetään pois `main`, `develop` ja upstreamista kopioidut haarat. Jokaisesta kerrotaan perustaja ja commitit, jotka kehityshaarasta puuttuvat, ja käyttäjältä kysytään, mitä haaralle tehdään.
+- Osio "Git Workflow Notes": haara poistetaan, kun se sisältyy `develop`iin tai `main`iin (ennen tammikuuta `fi-preliminary`hin).
+- `FORK_MIGRATION.md`: sama kehityshaaran malli tammikuun suunnitelmaan.
+- `CLAUDE.md`:ssä ei ollut aiemmin ohjetta kysyä avoimista haaroista uuden keskustelun alussa.
+
+---
+
 ## 2026-12-23 (1068)
 
 **`CLAUDE.md`: työkieli ja tyyli omaksi osiokseen, haaraohjeet lyhyemmiksi (käyttäjän päätökset 23.12.2026).**

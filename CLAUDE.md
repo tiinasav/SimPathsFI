@@ -190,6 +190,7 @@ When the development phase advances, update the **Development phase** line at th
 ### Branches of this public fork (user decision 2026-12-23)
 
 - This repository is the public fork of `simpaths/SimPathsEU`. Its default branch is `fi-preliminary`: FI's work on SimPathsEU's base `e36727f`. `main` and `develop` are SimPathsEU's own until FI's work is merged with SimPathsEU's latest code (planned for January 2027, see `FORK_MIGRATION.md`).
+- **Development branch** (user decision 2026-12-23). From the January 2027 merge on, `develop` is FI's development branch and `main` holds finished work. Development work is pushed to `develop`: a Claude Code session works on its own branch and merges it into `develop` when the user approves. Finished work is moved from `develop` to `main` when the user decides. Until the merge, FI's work is on `fi-preliminary`.
 - The development history before 2026-12-23, with its branches (e.g. `claude/zen-brahmagupta-xj3rcu`), is in the private archive `tiinasav/SimPathsFIPrivate`. **Never push a branch that contains that history to this repository**, and never add the archive as a remote here: a push would publish the history the archive keeps private. A Claude Code session working on an archive branch pushes only to the archive.
 - Jussi's branch `claude/dazzling-planck-i94vlj` is in the archive. It is recreated here as a branch of its own after the January merge (`FORK_MIGRATION.md`, step 7).
 
@@ -201,6 +202,10 @@ Two people develop this repository: Tiina Sävilammi and Jussi. Every branch mus
 - **Give branches and commits short, clear names and titles**, so that the list of branches and the history can be read without opening them.
 - **Never push to, merge, rebase or delete another person's branch** without the user's explicit permission. `claude/dazzling-planck-i94vlj` (in the private archive) is Jussi's.
 - When listing branches, give each one's founder, read from its first commit message. If it is not known, ask instead of guessing: all commits are authored "Claude", so git does not tell.
+- **Ask about open branches that lag behind** (user decision 2026-12-23). At the start of a new conversation, and whenever branches matter for the task (before a merge, a push or a deletion):
+  - run `git fetch origin --prune` and find the open branches other than `main` and `develop` that do not contain the latest development: `git branch -r --no-contains origin/develop` (until the January 2027 merge, `origin/fi-preliminary`, which is then also left out of the list);
+  - leave out the branches that also exist in `simpaths/SimPathsEU` (`git ls-remote --heads https://github.com/simpaths/SimPathsEU.git`): they are SimPathsEU's;
+  - for each remaining branch, give its founder and the commits it has that the development branch lacks (`git log --oneline origin/develop..origin/<branch>`), and ask the user what to do with it: merge it into `develop`, bring it up to date, keep it or delete it.
 
 ## Deployed Input Excels: Register in `input/FI/VERSIONS.md` (user decision 2026-12-02)
 
@@ -246,10 +251,10 @@ no answer, since it can fail confusingly or silently diverge.
 
 Always communicate clearly to the user when you:
 - Create a new branch (state the branch name and why)
-- Merge a branch into `main` (state what is being merged)
+- Merge a branch into `develop` or `main` (state what is being merged)
 - Delete a branch (state which branch and confirm it has been merged)
 
-When a branch is to be deleted, first check that it is fully contained in `main`, then give the user the exact commands to run in the Windows clone (`C:\Users\<user>\SimPathsFI\SimPathsFI`): `git checkout main`, `git push origin --delete <branch>` for the GitHub branch, `git branch -d <branch>` for the local one (`-d`, not `-D`, so that git refuses an unmerged branch) and `git fetch --prune`. A Claude Code session cannot delete branches itself.
+When a branch is to be deleted, first check that it is fully contained in `develop` or `main` (until the January 2027 merge, `fi-preliminary`), then give the user the exact commands to run in the Windows clone (`C:\Users\<user>\SimPathsFI\SimPathsFI`): `git checkout` the branch that contains it, `git push origin --delete <branch>` for the GitHub branch, `git branch -d <branch>` for the local one (`-d`, not `-D`, so that git refuses an unmerged branch) and `git fetch --prune`. A Claude Code session cannot delete branches itself.
 
 ## Environment Topology: Windows Clone, Linux Mount, Build Mirror
 

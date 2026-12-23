@@ -43,6 +43,10 @@ ainoa paikka jossa ne commitit ovat.
 - **Yhdistäminen, tammikuu 2027.** `fi-preliminary` yhdistetään forkin `develop`iin, Javan
   ristiriidat ratkaistaan muutos-Sheetin päätösten mukaan, ja oletushaara vaihdetaan
   yhdistettyyn haaraan.
+- **Kehityshaara yhdistämisestä alkaen** (käyttäjän päätös 2026-12-23). `develop` on FI:n
+  kehityshaara: kehitystyö pusketaan sinne, ja valmis työ siirretään `develop`ista `main`iin.
+  Uuden keskustelun alussa kysytään, mitä tehdään avoimille haaroille, joista puuttuu
+  viimeisin kehitys (`CLAUDE.md`, "Branches and commits").
 
 Järjestys on merkitsevä. GitHub ohjaa vanhan nimen uuteen uudelleennimeämisen jälkeen,
 **mutta ohjaus lakkaa toimimasta sillä hetkellä kun jokin toinen repo ottaa vanhan nimen.**
