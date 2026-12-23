@@ -390,7 +390,16 @@ putexcel B13 = "Labour supply pipeline only - SimPaths' own wage equations come 
 // (reg_employment_selection, reg_wages above) are marked *TEMP too: written
 // with replace, they would otherwise wipe script 1's Heckman sheets on a
 // run that skips script 1.
-do "${dir_work}/labour_supply/test_id_match_euromod_panel_FI.do"
+// FI adaptation (2026-12-23, tiinasav): the id test runs only if its file
+// exists, so a copy of the repository without it (the minimal public
+// version) does not stop here. Only a missing file is skipped: a test that
+// runs and fails still stops the run (exit 459), because health would
+// otherwise be merged from the wrong panel wave. Without the test, nothing
+// checks that file_input and ls_health_panel_year in 00A belong together.
+local id_test "${dir_work}/labour_supply/test_id_match_euromod_panel_FI.do"
+capture confirm file "`id_test'"
+if _rc == 0 do "`id_test'"
+else display as error "WARNING: test_id_match_euromod_panel_FI.do not found - the id link test was skipped; check that file_input and ls_health_panel_year in 00A_master_conditions_FI.do belong together."
 
 //-input and output data in EM
 do "$do_files_std/1-input and output data-std model.do" //for std singles and couples, get wage estimates, impute wages in two ways, run EM

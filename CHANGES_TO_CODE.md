@@ -6,6 +6,18 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1060)
+
+**`FI master-elast.do`: tunnistetesti ajetaan vain, jos sen tiedosto on olemassa (käyttäjän pyyntö 23.12.2026).**
+
+- Master ajoi `test_id_match_euromod_panel_FI.do`:n tavallisella `do`-komennolla, joten työn tarjonnan ajo pysähtyi, jos tiedosto puuttui. Nyt testin voi jättää pois forkin minimaaliversiosta.
+- Vain puuttuva tiedosto ohitetaan (`capture confirm file`). `capture noisily` olisi niellyt myös testin oman pysäytyksen.
+  - Testi pysäyttää ajon (`exit 459`), jos terveys yhdistettäisiin väärältä paneeliaallolta. Tämä toimii edelleen.
+- Jos tiedosto puuttuu, master tulostaa varoituksen. Silloin on tarkistettava käsin, että 00A:n `file_input` ja `ls_health_panel_year` kuuluvat yhteen.
+- Ei ajettu Statalla. Rakenne `if _rc == 0 komento` / `else komento` on sama kuin muualla putkessa.
+
+---
+
 ## 2026-12-23 (1059)
 
 **`.gitignore`: putken tuloskansiot ja FI:n donoripopulaatio pois commiteista (käyttäjän pyyntö 23.12.2026).**
