@@ -34,6 +34,12 @@ java -jar singlerun.jar -c FI -s 2021 -g false -Setup
 # Original example (IT):
 java -jar singlerun.jar -c IT -s 2017 -g false -Setup
 
+# Run one simulation in the GUI (needs a display). No -Setup here: with -Setup the
+# program only builds the input database and exits before the GUI opens. The GUI run
+# uses the database and the country and start year of the last setup
+# (input/DatabaseCountryYear.xlsx), so run the setup first.
+java -jar singlerun.jar -c FI -s 2021 -g true
+
 # Run multi-run simulation
 java -jar multirun.jar -r 100 -p 50000 -n 20 -s 2017 -e 2020 -g false -f
 

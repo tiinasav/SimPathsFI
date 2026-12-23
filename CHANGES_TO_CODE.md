@@ -6,6 +6,16 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1065)
+
+**`CLAUDE.md`: GUI-ajo Build and Run -osioon (käyttäjän pyyntö 23.12.2026).**
+
+- Uusi komento `java -jar singlerun.jar -c FI -s 2021 -g true` setup-komentojen jälkeen.
+- Kommentti kertoo, ettei GUI-ajossa käytetä parametria `-Setup`: sen kanssa ohjelma vain rakentaa syöttötietokannan ja lopettaa ennen kuin GUI avautuu (`SimPathsStart.main`: `setupOnly` → "Setup complete, exiting.").
+- Kommentti kertoo myös, että GUI-ajo käyttää viimeisimmän setupin tietokantaa sekä maata ja alkuvuotta (`input/DatabaseCountryYear.xlsx`), joten setup ajetaan ensin.
+
+---
+
 ## 2026-12-23 (1064)
 
 **Kaksi Java-kommenttia upstreamin muotoon, ja `CLAUDE.md` kuvaa Linux-palvelimen neutraalisti (käyttäjän päätökset 23.12.2026).**
