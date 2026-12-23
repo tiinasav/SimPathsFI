@@ -266,9 +266,10 @@ This repository is a fork of [simpaths/SimPathsEU](https://github.com/simpaths/S
 | Branch | What it holds |
 |---|---|
 | `fi-preliminary` (default) | the Finnish adaptation on SimPathsEU commit `e36727f` (13 May 2026) |
-| `main`, `develop` | SimPathsEU's own branches, unchanged until the FI work is merged with SimPathsEU's latest code (planned for January 2027) |
+| `main`, `develop` | SimPathsEU's own branches, unchanged until the FI work is merged with SimPathsEU's latest code (planned for January 2027). From then on, `develop` is FI's development branch and `main` holds finished work. |
+| other branches | SimPathsEU's own branches, copied when the fork was made, as SimPathsEU's README asks. They are not used for FI's work. |
 
-A new branch's name starts with its founder's first name, e.g. `tiina/feature-…` (see [CLAUDE.md](CLAUDE.md), "Branch Conventions").
+Give branches and commits short, clear names and titles. The first commit message on a new branch names its founder (see [CLAUDE.md](CLAUDE.md), "Branch Conventions").
 
 ### Normal update flow (cmd in the working folder)
 
@@ -288,6 +289,8 @@ git fetch upstream
 ```
 
 How SimPathsEU's changes are brought into the FI work is described in [FORK_MIGRATION.md](FORK_MIGRATION.md) (in Finnish).
+
+Do not use GitHub's **Sync fork** button on a branch that holds FI's work (`fi-preliminary`; after the January 2027 merge also `develop` and `main`). SimPathsEU's changes are merged into FI's work by hand, after review. Until January, `main` and `develop` can be synced with SimPathsEU, as its README advises.
 
 ---
 

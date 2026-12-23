@@ -6,6 +6,18 @@ This public fork started on 23 December 2026. The entries 1–1056 on the earlie
 
 ---
 
+## 2026-12-23 (1074)
+
+**README and `CLAUDE.md`: the fork's branches as SimPathsEU's forking instructions leave them (user's question 2026-12-23).**
+
+- SimPathsEU's README asks a fork to copy all branches ("Untick the `Copy only the main branch` box"), and step 3 of `FORK_MIGRATION.md` does so. The fork therefore also has SimPathsEU's other branches, such as `IT-initial-version` and `mainEU_archive`.
+  - README's table of branches has a row for them, and `CLAUDE.md` says that they stay SimPathsEU's: never commit to them or delete them.
+  - README's row for `main` and `develop` also says what they become after the January 2027 merge (entry 1069).
+- SimPathsEU's README also asks forks to sync with SimPathsEU from time to time. README and `CLAUDE.md` now say that GitHub's "Sync fork" is not used on a branch that holds FI's work: `fi-preliminary`, and after the January merge also `develop` and `main`. It would merge SimPathsEU's changes without review, and its "Discard commits" choice would delete FI's commits. Until January, `main` and `develop` may be synced.
+- README still said that a new branch's name starts with its founder's first name, a rule that entry 1068 removed from `CLAUDE.md`. The sentence now gives the rule of entry 1068: short, clear names and titles, and the founder in the first commit message.
+
+---
+
 ## 2026-12-23 (1073)
 
 **Shortening `CLAUDE.md`'s section "Read-Only-Save Workaround" waits for January (user decision 2026-12-23).**
