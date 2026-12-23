@@ -6,6 +6,19 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1068)
+
+**`CLAUDE.md`: työkieli ja tyyli omaksi osiokseen, haaraohjeet lyhyemmiksi (käyttäjän päätökset 23.12.2026).**
+
+- Osio "Labour supply terminology" poistettiin kokonaan. Sen tilalla on ennen osiota "Documentation Structure" uusi osio "Working Language and Style": projektin työkieli on englanti, ja lauseiden pitää sopia tieteelliseen projektiin mutta olla selkeitä ja yksinkertaisia.
+- Osio "Branch names show their founder" on nyt "Branches and commits":
+  - Poistettiin ohje, jonka mukaan itse tehdyn haaran nimi alkaa perustajan etunimellä. Haarat ovat yleensä Claude Code -istuntojen haaroja (`claude/<words>-<id>`), joiden nimeä ei valita.
+  - Perustaja kirjoitetaan haaran ensimmäiseen commit-viestiin (`Branch founder: Tiina Sävilammi`), kuten ennenkin.
+  - Uusi ohje: haaroille ja commiteille lyhyet ja selkeät nimet ja otsikot.
+- `FORK_MIGRATION.md`:n vaiheen 7 esimerkkinimi `jussi/feature-education-validation` jäi ennalleen: se on suunnitelma yhdelle käsin tehtävälle haaralle, ei yleinen sääntö.
+
+---
+
 ## 2026-12-23 (1067)
 
 **`CLAUDE.md`: osiosta "Labour supply terminology" poistettu lause "In Finnish text, never use the word *sinkku*" (käyttäjän pyyntö 23.12.2026).**

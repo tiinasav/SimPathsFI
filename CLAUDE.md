@@ -146,6 +146,10 @@ Never write or edit any Java code (`src/main/java/`), including comment lines, w
 
 Comments are allowed to wrap across multiple lines.
 
+## Working Language and Style (user decision 2026-12-23)
+
+The working language of this project is English. Write sentences that suit a scientific project but are clear and simple.
+
 ## Documentation Structure
 
 The repository uses the following Markdown documentation pages:
@@ -183,24 +187,20 @@ When the development phase advances, update the **Development phase** line at th
 - `experimental/description` — exploratory work
 - `docs/topic` — documentation
 
-### Labour supply terminology (user decision 2026-11-05)
-
-The labour supply samples are: **puolisottomat** (L1/L2, `temp_singles_indep`, no partner), **pariskunnat, joissa vain toinen on joustava** (L4/L5, `temp_singles_dep`, the partner cannot choose hours), **pariskunnat, joissa molemmat ovat joustavia** (L3, `temp_couples`) and **aikuiset lapset** (L6/L7). The PL-inherited variable, file and sheet names (`temp_singles`, `singles_dep_wage1`, `SingleDep_Females`) stay as they are.
-
 ### Branches of this public fork (user decision 2026-12-23)
 
 - This repository is the public fork of `simpaths/SimPathsEU`. Its default branch is `fi-preliminary`: FI's work on SimPathsEU's base `e36727f`. `main` and `develop` are SimPathsEU's own until FI's work is merged with SimPathsEU's latest code (planned for January 2027, see `FORK_MIGRATION.md`).
 - The development history before 2026-12-23, with its branches (e.g. `claude/zen-brahmagupta-xj3rcu`), is in the private archive `tiinasav/SimPathsFIPrivate`. **Never push a branch that contains that history to this repository**, and never add the archive as a remote here: a push would publish the history the archive keeps private. A Claude Code session working on an archive branch pushes only to the archive.
 - Jussi's branch `claude/dazzling-planck-i94vlj` is in the archive. It is recreated here as a branch of its own after the January merge (`FORK_MIGRATION.md`, step 7).
 
-### Branch names show their founder (user decision 2026-12-10)
+### Branches and commits (user decisions 2026-12-10 and 2026-12-23)
 
-Two people develop this repository: Tiina Sävilammi and Jussi. A branch's name must show whose it is, so that nobody merges, rebases or deletes someone else's work by mistake.
+Two people develop this repository: Tiina Sävilammi and Jussi. Every branch must show whose it is, so that nobody merges, rebases or deletes someone else's work by mistake.
 
-- **A branch you create** (a test branch, `experimental/…`, `feature/…`) starts with its founder's first name: `tiina/experimental-fam-leave`, `jussi/feature-education-validation`.
-- **A branch whose name a Claude Code session is given** (`claude/<words>-<id>`) cannot be named this way. Keep working on the branch you were given, and write the founder in the first commit message on it: `Branch founder: Tiina Sävilammi`.
+- **Write the founder in the first commit message on a branch:** `Branch founder: Tiina Sävilammi`. A Claude Code session's branch is named `claude/<words>-<id>`, so its name does not tell.
+- **Give branches and commits short, clear names and titles**, so that the list of branches and the history can be read without opening them.
 - **Never push to, merge, rebase or delete another person's branch** without the user's explicit permission. `claude/dazzling-planck-i94vlj` (in the private archive) is Jussi's.
-- When listing branches, give each one's founder, read from its name or its first commit message. If it is not known, ask instead of guessing: all commits are authored "Claude", so git does not tell.
+- When listing branches, give each one's founder, read from its first commit message. If it is not known, ask instead of guessing: all commits are authored "Claude", so git does not tell.
 
 ## Deployed Input Excels: Register in `input/FI/VERSIONS.md` (user decision 2026-12-02)
 
