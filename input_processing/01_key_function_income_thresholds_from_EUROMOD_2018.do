@@ -61,7 +61,7 @@ set type double
 local dir_w "`c(pwd)'"
 capture confirm file "`dir_w'/input/system_bu_names.xlsx"
 if _rc {
-    local dir_w "/Users/pineapple/IdeaProjects/SimPathsFI_APR"
+    local dir_w "/Users/pineapple/IdeaProjects/SimPathsEU_APR"
 }
 
 capture confirm file "`dir_w'/input/system_bu_names.xlsx"

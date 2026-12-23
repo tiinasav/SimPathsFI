@@ -6,6 +6,19 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1063)
+
+**Julkistamista edeltävät tarkistukset: nimenvaihdon sivuvaikutus palautettu `01_key_function_income_thresholds_from_EUROMOD_2018.do`:ssa.**
+
+- Skriptin varapolku oli yhä `/Users/pineapple/IdeaProjects/SimPathsFI_APR`. Yksityisen repon nimenvaihto SimPathsEU → SimPathsFI oli muuttanut upstreamin tutkijan konepolun. Rivi on nyt upstreamin muodossa (`SimPathsEU_APR`). `FORK_MIGRATION.md`:n mukaan nimenvaihdon sivuvaikutuksia ei tuoda forkkiin.
+- Sama sivuvaikutus on kahdessa Java-kommentissa: `Person.java` ja `SimPathsModel.java`, `// Documentation: diagram "SimPathsFI education module - MR2"` (upstreamissa `SimPathsEU`). Niitä ei muutettu, koska Javaan ei kosketa ilman käyttäjän lupaa.
+- Muut tarkistukset, ei muutoksia:
+  - Forkin commitien tekijä on `Claude <noreply@anthropic.com>`. Commit-viesteissä ei ole sisäisiä nimiä tai polkuja.
+  - Seuratuissa tiedostoissa ei ole THL:n palvelinnimiä, käyttäjätunnusta, sisäisiä kansioita eikä sähköpostiosoitteita. Ainoat konepolut ovat upstreamin omia PL-tiedostoissa.
+  - Lisensoitua dataa ei ole: `input/FI/`:ssä ei ole EUROMOD- eikä alkupopulaatiotiedostoja. FI:n lisäämät datatiedostot ovat julkisia StatFin-, Eurostat- ja ETK-otteita kansiossa `input_processing/source_data_external/`. Yli 2 Mt:n tiedostot ovat upstreamin PL-harjoitusaineistoa.
+
+---
+
 ## 2026-12-23 (1062)
 
 **Alustavasta versiosta jätettiin pois 16 diagnostiikka- ja apuskriptiä (käyttäjän päätös 23.12.2026: "16").**
