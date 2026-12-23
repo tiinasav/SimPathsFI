@@ -25,7 +25,7 @@ public class MatchIndicesSet {
 
     private Set<MatchIndices> set = new HashSet<>();
     private final String[] HEADERS = {"candidateID", "gridAge", "simYear", "key0", "targetIncome", "Age", "Adults", "Children", "Employment", "Disability",
-    "CareProvision", "Income", "DualIncome", "Childcare"};
+    "CareProvision", "Income", "DualIncome", "Childcare", "ChildAge01"};   // FI adaptation (2026-12-07, tiinasav): ChildAge01 added
 
 
     /**
@@ -92,7 +92,11 @@ public class MatchIndicesSet {
             MatchIndices indices = new MatchIndices(candidateID, gridAge, simYear, key0, targetNormalisedOriginalIncome);
             for (MatchFeature feature : MatchFeature.values()) {
                 if (!feature.equals(MatchFeature.Final)) {
-                    indices.set(feature, Integer.parseInt(record.get(feature.toString())));
+                    // FI adaptation (2026-12-07, tiinasav): a file written before ChildAge01 existed has no such column; read it as 0
+                    if (feature.equals(MatchFeature.ChildAge01) && !record.isSet(feature.toString()))
+                        indices.set(feature, 0);
+                    else
+                        indices.set(feature, Integer.parseInt(record.get(feature.toString())));
                 }
             }
             set.add(indices);

@@ -1,0 +1,12 @@
+# StatFin 15ax (Palkkarakenne): Palkansaajien ansiot palkattua tuntia kohden sektorin, palkkausmuodon, ammattiryhmän, työajan ja sukupuolen mukaan, 2024; sektori, palkkausmuoto ja ammattiryhmä yhteensä. Haettu 2026-11-23 Tilastokeskuksen PxWeb-rajapinnasta (taulukko päivitetty 2026-06-08).
+# kans = kokonaisansio, euroa/tunti; tyoaika: Yhteensä / Kokoaikatyö / Osa-aikatyö
+vuosi,tyoaika,sukupuoli,palkansaajia,kans_p10,kans_median,kans_p90
+2024,Yhteensä,Yhteensä,2353811,13.68,20.21,34.93
+2024,Yhteensä,Miehet,1142739,14.09,21.6,38.21
+2024,Yhteensä,Naiset,1211072,13.4,19.2,31.14
+2024,Kokoaikatyö,Yhteensä,1700898,14.7,21.27,36.48
+2024,Kokoaikatyö,Miehet,881662,15.16,22.68,39.45
+2024,Kokoaikatyö,Naiset,819236,14.34,20.08,32.55
+2024,Osa-aikatyö,Yhteensä,652913,12.06,17.46,29.02
+2024,Osa-aikatyö,Miehet,261077,12.05,17.89,31.51
+2024,Osa-aikatyö,Naiset,391836,12.07,17.22,27.33

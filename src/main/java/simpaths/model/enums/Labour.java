@@ -28,7 +28,11 @@ public enum Labour implements IntegerValuedEnum {
     //EL
     CATEGORY_EL_1(41, 1, 39,   1, 39),   // [1-39]
     CATEGORY_EL_2(42, 40, 40,  40, 40),  // [40]
-    CATEGORY_EL_3(43, 41, Parameters.MAX_LABOUR_HOURS_IN_WEEK,  41, Parameters.MAX_LABOUR_HOURS_IN_WEEK);  // [41+]
+    CATEGORY_EL_3(43, 41, Parameters.MAX_LABOUR_HOURS_IN_WEEK,  41, Parameters.MAX_LABOUR_HOURS_IN_WEEK),  // [41+]
+    // FI adaptation (2026-09-04, tiinasav): FI, K=3 categories matching fi_hrs_cat_cutoffs "34 40" in 00A_master_conditions_FI.do (symmetric across gender, unlike IT)
+    CATEGORY_FI_1(51, 1, 34, 1, 34),   // [1-34]
+    CATEGORY_FI_2(52, 35, 40, 35, 40), // [35-40]
+    CATEGORY_FI_3(53, 41, Parameters.MAX_LABOUR_HOURS_IN_WEEK, 41, Parameters.MAX_LABOUR_HOURS_IN_WEEK);  // [41+]
 
 
 
@@ -82,6 +86,12 @@ public enum Labour implements IntegerValuedEnum {
             else if (hours <= 40) return CATEGORY_HU_2;
             else return CATEGORY_HU_3;
         }
+        // FI adaptation (2026-09-04, tiinasav): FI, K=3, cutoffs 34/40 (symmetric across gender)
+        else if (Objects.equals(COUNTRY_STRING, "FI")) {
+            if (hours <= 34) return CATEGORY_FI_1;
+            else if (hours <= 40) return CATEGORY_FI_2;
+            else return CATEGORY_FI_3;
+        }
         else {
             throw new IllegalArgumentException("Country not recognized: " + COUNTRY_STRING);
         }
@@ -110,6 +120,12 @@ public enum Labour implements IntegerValuedEnum {
             else if (hours <= 40) return CATEGORY_HU_2;
             else return CATEGORY_HU_3;
         }
+        // FI adaptation (2026-09-04, tiinasav): FI, K=3, cutoffs 34/40 (symmetric across gender)
+        else if (Objects.equals(COUNTRY_STRING, "FI")) {
+            if (hours <= 34) return CATEGORY_FI_1;
+            else if (hours <= 40) return CATEGORY_FI_2;
+            else return CATEGORY_FI_3;
+        }
         else {
             throw new IllegalArgumentException("Country not recognized: " + COUNTRY_STRING);
         }
@@ -128,6 +144,8 @@ public enum Labour implements IntegerValuedEnum {
             case "IT" -> new Labour[]{ZERO, CATEGORY_IT_1, CATEGORY_IT_2, CATEGORY_IT_3, CATEGORY_IT_4};
             case "PL" -> new Labour[]{ZERO, CATEGORY_PL_1, CATEGORY_PL_2, CATEGORY_PL_3};
             case "HU" -> new Labour[]{ZERO, CATEGORY_HU_1, CATEGORY_HU_2, CATEGORY_HU_3};
+            // FI adaptation (2026-09-04, tiinasav): FI, K=3
+            case "FI" -> new Labour[]{ZERO, CATEGORY_FI_1, CATEGORY_FI_2, CATEGORY_FI_3};
             default -> values();
         };
     }

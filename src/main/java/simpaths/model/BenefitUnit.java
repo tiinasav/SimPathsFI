@@ -606,15 +606,15 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             socialCareCostPerMonth = xCareWeek * Parameters.WEEKS_PER_MONTH;
         }
 
-        if (Parameters.flagSuppressSocialCareCosts) {
-            dlltsdF = 0;
-            dlltsdM = 0;
-        }
+        // FI adaptation (2026-12-17, tiinasav): disability status is passed on unchanged (it was set to 0 here when social care
+        // costs are suppressed). KeyFunctionHU2 decides whether it enters the donor key (Parameters.DONOR_MATCH_DISABILITY),
+        // and the donor matching diagnostics read it from the keys.
 
         // update disposable income
         TaxEvaluation evaluatedTransfers;
         double taxInnov = (Parameters.donorPoolAveraging) ? -1.0 : innovations.getDoubleDraw(8);
-        evaluatedTransfers = new TaxEvaluation(model.getYear(), getRefPersonForDecisions().getDag(), getRefPersonForDecisions().getDgn(), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), hoursWorkedPerWeekM, hoursWorkedPerWeekF, dlltsdM, dlltsdF, careProvidedFlag, originalIncomePerMonth, secondIncomePerMonth, childcareCostPerMonth, socialCareCostPerMonth, getLiquidWealth(Parameters.enableIntertemporalOptimisations), taxInnov);
+        // FI adaptation (2026-12-15, tiinasav): numbers of children aged 0 and 1-2 added for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+        evaluatedTransfers = new TaxEvaluation(model.getYear(), getRefPersonForDecisions().getDag(), getRefPersonForDecisions().getDgn(), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), hoursWorkedPerWeekM, hoursWorkedPerWeekF, dlltsdM, dlltsdF, careProvidedFlag, originalIncomePerMonth, secondIncomePerMonth, childcareCostPerMonth, socialCareCostPerMonth, getLiquidWealth(Parameters.enableIntertemporalOptimisations), taxInnov, getNumberChildren(0), getNumberChildren(1, 2));
 
         return evaluatedTransfers;
     }
@@ -658,7 +658,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                         TaxEvaluation evaluatedTransfers;
 
                         double taxInnov = (Parameters.donorPoolAveraging) ? -1.0 : taxRandomUniform;
-                        evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov);
+                        // FI adaptation (2026-12-15, tiinasav): numbers of children aged 0 and 1-2 added for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                        evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov, getNumberChildren(0), getNumberChildren(1, 2));
 
                         yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
                         yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
@@ -683,7 +684,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                         MultiKey<? extends Labour> labourKey = new MultiKey<>(male.getLabourSupplyWeekly(), Labour.ZERO);
                         TaxEvaluation evaluatedTransfers;
                         double taxInnov = (Parameters.donorPoolAveraging) ? -1.0 : taxRandomUniform;
-                        evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov);
+                        // FI adaptation (2026-12-15, tiinasav): numbers of children aged 0 and 1-2 added for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                        evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov, getNumberChildren(0), getNumberChildren(1, 2));
                         yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
                         yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
                         yGrossMonth = evaluatedTransfers.getGrossIncomePerMonth();
@@ -709,7 +711,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                     TaxEvaluation evaluatedTransfers;
                     double taxInnov = (Parameters.donorPoolAveraging) ? -1.0 : taxRandomUniform;
-                    evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov);
+                    // FI adaptation (2026-12-15, tiinasav): numbers of children aged 0 and 1-2 added for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                    evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov, getNumberChildren(0), getNumberChildren(1, 2));
                     yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
                     yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
                     yGrossMonth = evaluatedTransfers.getGrossIncomePerMonth();
@@ -732,7 +735,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 TaxEvaluation evaluatedTransfers;
                 double taxInnov = (Parameters.donorPoolAveraging) ? -1.0 : taxRandomUniform;
-                evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), -1, 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov);
+                // FI adaptation (2026-12-15, tiinasav): numbers of children aged 0 and 1-2 added for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), male.getDisability(), -1, 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov, getNumberChildren(0), getNumberChildren(1, 2));
                 yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
                 yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
                 yGrossMonth = evaluatedTransfers.getGrossIncomePerMonth();
@@ -752,7 +756,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 TaxEvaluation evaluatedTransfers;
                 double taxInnov = (Parameters.donorPoolAveraging) ? -1.0 : taxRandomUniform;
-                evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), -1, female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov);
+                // FI adaptation (2026-12-15, tiinasav): numbers of children aged 0 and 1-2 added for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                evaluatedTransfers = new TaxEvaluation(model.getYear(), getIntValue(Regressors.MaximumAge),getGenderValue(Regressors.MaximumAgeGender), getIntValue(Regressors.NumberMembersOver17), getIntValue(Regressors.NumberChildren04), getIntValue(Regressors.NumberChildren59), getIntValue(Regressors.NumberChildren1017), labourKey.getKey(0).getHours(male), labourKey.getKey(1).getHours(female), -1, female.getDisability(), 0, simulatedIncomeToConvertPerMonth, 0.0, 0.0, taxInnov, getNumberChildren(0), getNumberChildren(1, 2));
                 yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
                 yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
                 yGrossMonth = evaluatedTransfers.getGrossIncomePerMonth();
@@ -2010,6 +2015,14 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         FemaleLeisure_dnc,
         MaleLeisure_dnc02,
         FemaleLeisure_dnc02,
+        // FI adaptation (2026-12-02, tiinasav): leisure x 1[the youngest child of the benefit unit is aged 0 / 1 / 2],
+        // the Couples sheet of reg_labourSupplyUtility.xlsx (labour supply 4c, 00A's ls_child_terms)
+        MaleLeisure_YoungestChild0,
+        MaleLeisure_YoungestChild1,
+        MaleLeisure_YoungestChild2,
+        FemaleLeisure_YoungestChild0,
+        FemaleLeisure_YoungestChild1,
+        FemaleLeisure_YoungestChild2,
         IncomeDiv100_FemaleAgeDiv100,
         IncomeDiv100_FemaleAgeSqDiv10000,
         North_1,
@@ -3188,6 +3201,265 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
         }
 
+        // FI adaptation (2026-09-04, tiinasav): FI-specific cases - mirrors the PL block above exactly (FI also uses K=3 hours categories), added ahead of the EUROMOD-based estimation so FI test runs do not crash in Labour.java's hours-classification methods
+        if (Objects.equals(COUNTRY_STRING, "FI")){
+            switch ((Regressors) variableID) {
+
+                case Hrs_40plus_Male -> {
+                    return (getMale() != null && (getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) || getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2))) ? 1. :0.;
+                }
+                case Hrs_40plus_Female -> {
+                    return (getFemale() != null && (getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) || getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2))) ? 1. :0.;
+                }
+                //Liwwh TOADD
+                case Liwwh_1 -> {
+                    // Coefficient to be applied to lagged hours of work of female member of BU interacted with "alternative 1" of hours of labour supply
+                    // Note: labour supply value for person under evaluation is set to the alternative being considered in the update labour supply process
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_1 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_10 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_10 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_2 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_2 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_20 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_20 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_3 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_3 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_30 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_30 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_1 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_1 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_1 -> {
+                    // (Male=0, Female=cat1). For SingleAC females there is no male partner — treat absent male as Male=0.
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && (getMale() == null || getMale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_1 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && (getMale() == null || getMale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_2 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_2 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_2 -> {
+                    // (Male=0, Female=cat2). For SingleAC females there is no male partner — treat absent male as Male=0.
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && (getMale() == null || getMale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_2 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && (getMale() == null || getMale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_3 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_3 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_3 -> {
+                    // (Male=0, Female=cat3). For SingleAC females there is no male partner — treat absent male as Male=0.
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && (getMale() == null || getMale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_3 -> {
+                    return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && (getMale() == null || getMale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_10 -> {
+                    // (Male=cat1, Female=0). For SingleAC males there is no female partner — treat absent female as Female=0.
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && (getFemale() == null || getFemale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_10 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && (getFemale() == null || getFemale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_10 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_10 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_11 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_11 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_11 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_11 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_12 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_12 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_12 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_12 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_13 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_13 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_13 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_13 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_20 -> {
+                    // (Male=cat2, Female=0). For SingleAC males there is no female partner — treat absent female as Female=0.
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && (getFemale() == null || getFemale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_20 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && (getFemale() == null || getFemale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_20 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_20 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_21 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_21 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_21 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_21 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_22 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_22 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_22 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_22 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_23 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_23 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_23 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_23 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_30 -> {
+                    // (Male=cat3, Female=0). For SingleAC males there is no female partner — treat absent female as Female=0.
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && (getFemale() == null || getFemale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_30 -> {
+                    return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && (getFemale() == null || getFemale().getLabourSupplyWeekly().equals(Labour.ZERO))) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_30 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_30 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_31 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_31 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_31 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_31 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_1)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_32 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_32 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_32 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_32 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_2)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Male_33 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getMale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Male_33 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getMale().getLiwwh(), 2) : 0.;
+                }
+                case Liwwh_Female_33 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? getFemale().getLiwwh() : 0.;
+                }
+                case LiwwhSq_Female_33 -> {
+                    return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3) && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_FI_3)) ? Math.pow(getFemale().getLiwwh(), 2) : 0.;
+                }
+                // FI adaptation (2026-12-02, tiinasav): leisure x 1[youngest child aged 0 / 1 / 2], as in the
+                // estimation (labour supply 4a-4c): the youngest child of the benefit unit by its age in the
+                // simulation year, which in the starting population is the age at the interview
+                case MaleLeisure_YoungestChild0 -> {
+                    return (getMale() != null && youngestChildIs(0)) ? Parameters.HOURS_IN_WEEK - getMale().getLabourSupplyHoursWeekly() : 0.;
+                }
+                case MaleLeisure_YoungestChild1 -> {
+                    return (getMale() != null && youngestChildIs(1)) ? Parameters.HOURS_IN_WEEK - getMale().getLabourSupplyHoursWeekly() : 0.;
+                }
+                case MaleLeisure_YoungestChild2 -> {
+                    return (getMale() != null && youngestChildIs(2)) ? Parameters.HOURS_IN_WEEK - getMale().getLabourSupplyHoursWeekly() : 0.;
+                }
+                case FemaleLeisure_YoungestChild0 -> {
+                    return (getFemale() != null && youngestChildIs(0)) ? Parameters.HOURS_IN_WEEK - getFemale().getLabourSupplyHoursWeekly() : 0.;
+                }
+                case FemaleLeisure_YoungestChild1 -> {
+                    return (getFemale() != null && youngestChildIs(1)) ? Parameters.HOURS_IN_WEEK - getFemale().getLabourSupplyHoursWeekly() : 0.;
+                }
+                case FemaleLeisure_YoungestChild2 -> {
+                    return (getFemale() != null && youngestChildIs(2)) ? Parameters.HOURS_IN_WEEK - getFemale().getLabourSupplyHoursWeekly() : 0.;
+                }
+            }
+        }
+
         // EL specific cases
         if (Objects.equals(COUNTRY_STRING, "EL")){
             switch ((Regressors) variableID) {
@@ -4089,6 +4361,13 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
         }
         return nChildren;
+    }
+    // FI adaptation (2026-12-02, tiinasav): true when the youngest child of the benefit unit is aged
+    // exactly `age`: a child of that age and none younger. Uses getNumberChildren, which counts the
+    // members by age also while the model runs; getIndicatorChildren returns False whenever the model
+    // is running, so it is not used here.
+    private boolean youngestChildIs(int age) {
+        return getNumberChildren(age, age) > 0 && (age == 0 || getNumberChildren(0, age - 1) == 0);
     }
     public Indicator getIndicatorChildren(int minAge, int maxAge) {
         Indicator flag = Indicator.False;

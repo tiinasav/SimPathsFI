@@ -188,6 +188,7 @@ public class TaxDonorDataParser {
             // Ensure no duplicate column names
             Set<String> inputPersonStaticColumnNames = new LinkedHashSet<>(Arrays.asList(Parameters.DONOR_STATIC_VARIABLES));
             inputPersonStaticColumnNames.add((String) Parameters.getBenefitUnitVariableNames().getValue(country.getCountryName()));
+            inputPersonStaticColumnNames.add(country.getRegionVariableName());
 
             // begin SQL translation for person table - start with policy invariant variables (DONOR_STATIC_VARIABLES)
             stat.execute(
@@ -264,14 +265,18 @@ public class TaxDonorDataParser {
                 + "ALTER TABLE " + personTableName + " ADD REGION VARCHAR_IGNORECASE;"
             );
 
+            // Region is read from the EUROMOD NUTS-level column (NUTS1 or NUTS2) that carries this country's Region
+            // values: drgn1 (NUTS1) for other currently implemented countries, drgn2 (NUTS2) for Finland.
+            String regionColumn = country.getRegionVariableName().toUpperCase();
+
             //Region - See Region class for mapping definitions and sources of info
             Parameters.setCountryRegions(country);
             for(Region region: Parameters.getCountryRegions()) {
                 stat.execute(
-                    "UPDATE " + personTableName + " SET REGION = '" + region + "' WHERE DRGN1 = " + region.getValue() + ";"
+                    "UPDATE " + personTableName + " SET REGION = '" + region + "' WHERE " + regionColumn + " = " + region.getValue() + ";"
                 );
             }
-            stat.execute( "ALTER TABLE " + personTableName + " DROP COLUMN DRGN1;");
+            stat.execute( "ALTER TABLE " + personTableName + " DROP COLUMN " + regionColumn + ";");
 
             //Set zeros to null where relevant
             stat.execute(
@@ -478,6 +483,7 @@ public class TaxDonorDataParser {
             //Append the names of country-specific variables
             Parameters.setCountryBenefitUnitName(); //Specify names of benefit unit variables
             policyInvariantAttributeNames.add((String) Parameters.getBenefitUnitVariableNames().getValue(country.getCountryName()));
+            policyInvariantAttributeNames.add(country.getRegionVariableName());
 
             // create list of attributes (column names) of EUROMOD output files that depend on the policy parameters and that will vary between different scenarios
             Set<String> policyOutputVariables = new LinkedHashSet<String>(Arrays.asList(Parameters.DONOR_POLICY_VARIABLES));
@@ -656,6 +662,7 @@ public class TaxDonorDataParser {
                 int age = 0, numberMembersOver17 = 0, numberChildrenUnder5 = 0, numberChildren5To9 = 0;
                 Gender dgn = Gender.Male;  //it is default gender value for Tax unit; needed only to evaluate flagSPA
                 int numberChildren10To17 = 0, dlltsd1 = 0, dlltsd2 = 0, careProvision = -1;
+                int numberChildrenAged0 = 0, numberChildrenAged1To2 = 0;   // FI adaptation (2026-12-15, tiinasav): for Parameters.DONOR_MATCH_CHILD_AGE_0_1
                 double hoursWorkedPerWeek1 = 0.0, hoursWorkedPerWeek2 = 0.0;
                 boolean flagInitialiseDemographics = true;
                 for (int fromYear : Parameters.EUROMODpolicyScheduleSystemYearMap.keySet()) {
@@ -696,6 +703,9 @@ public class TaxDonorDataParser {
 
                             if (agePerson < 5) {
                                 numberChildrenUnder5 += 1;
+                                // FI adaptation (2026-12-15, tiinasav): children aged 0 and 1-2 for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                                if (agePerson == 0) numberChildrenAged0 += 1;
+                                if (agePerson == 1 || agePerson == 2) numberChildrenAged1To2 += 1;
                             } else if (agePerson < 10) {
                                 numberChildren5To9 += 1;
                             } else if (agePerson < Parameters.AGE_TO_BECOME_RESPONSIBLE) {
@@ -748,7 +758,8 @@ public class TaxDonorDataParser {
                         DonorKeys keys = new DonorKeys();
                         KeyFunction keyFunction = new KeyFunction(systemYear, systemYear, age, dgn, numberMembersOver17, numberChildrenUnder5,
                                 numberChildren5To9, numberChildren10To17, hoursWorkedPerWeek1, hoursWorkedPerWeek2, dlltsd1, dlltsd2,
-                                careProvision, originalIncomePerWeek, secondIncomePerWeek, childcareCostPerWeek);
+                                careProvision, originalIncomePerWeek, secondIncomePerWeek, childcareCostPerWeek,
+                                numberChildrenAged0, numberChildrenAged1To2);   // FI adaptation (2026-12-15, tiinasav): children aged 0 and 1-2 added
                         keys.evaluate(keyFunction);
 
                         // set all taxUnitPolicy attributes

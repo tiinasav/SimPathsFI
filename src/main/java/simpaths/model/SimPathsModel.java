@@ -49,8 +49,11 @@ import microsim.engine.SimulationEngine;
 // import LABOURsim packages
 import simpaths.data.Parameters;
 import simpaths.model.enums.*;
+import simpaths.model.taxes.DonorTaxImputation;
 import simpaths.model.taxes.DonorTaxUnit;
 import simpaths.model.taxes.DonorTaxUnitPolicy;
+import simpaths.model.taxes.KeyFunction;
+import simpaths.model.taxes.MatchFeature;
 import simpaths.model.taxes.Match;
 import simpaths.model.taxes.Matches;
 import simpaths.model.taxes.database.TaxDonorDataParser;
@@ -497,7 +500,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         yearlySchedule.addCollectionEvent(persons, Person.Processes.ConsiderRetirement, false);
 
         // EDUCATION MODULE
-        // Documentation: diagram "SimPathsEU education module - MR2"
+        // Documentation: diagram "SimPathsFI education module - MR2"
         // In School alignment — runs before InSchool decisions so the adjustment applies in the same year
         yearlySchedule.addEvent(this, Processes.InSchoolAlignment);
 
@@ -765,6 +768,9 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 long elapsedTime1 = System.currentTimeMillis();
                 double timerForYear = (elapsedTime1 - elapsedTime0)/1000.0;
                 System.out.println("Finished year " + year + " (in " + timerForYear + " seconds)");
+                // FI adaptation (2026-12-07, tiinasav): donor matching diagnostics (Parameters.DONOR_MATCH_DIAGNOSTICS)
+                if (Parameters.DONOR_MATCH_DIAGNOSTICS)
+                    DonorTaxImputation.writeRegimeDiagnostics(year, getEngine().getCurrentExperiment().getOutputFolder());
                 if (commentsOn) log.info("Finished year " + year + " (in " + timerForYear + " seconds)");
                 elapsedTime0 = elapsedTime1;
             }
@@ -3046,10 +3052,17 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
                 double[][] dataDualIncome = {}, dataChildcare = {}, dataDualIncomeChildcare = {};
 
+                // FI adaptation (2026-12-17, tiinasav): the donor keys were computed at Setup. Count keys that do not fit the
+                // current values of Parameters.DONOR_MATCH_CHILD_AGE_0_1 and DONOR_MATCH_DISABILITY (checked after the loop)
+                Map<MatchFeature, Map<Integer, Integer>> keyCounter = new KeyFunction().getTaxdbCounter();
+                int nKeysOutOfRange = 0, nDonorsChildAge01 = 0, nDonorsDisability = 0;
+
                 // loop over each donor
                 for (int ii = 0; ii < donorPool.size(); ii++) {
 
                     DonorTaxUnit donor = donorPool.get(ii);
+                    boolean donorChildAge01 = false;   // FI adaptation (2026-12-07, tiinasav)
+                    boolean donorDisability = false;   // FI adaptation (2026-12-17, tiinasav)
                     for (int fromYear : Parameters.EUROMODpolicyScheduleSystemYearMap.keySet()) {
 
                         // populate taxdbReferences
@@ -3058,6 +3071,16 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                         for (int jj = 0; jj < Parameters.TAXDB_REGIMES; jj++) {
 
                             int index = donorPolicy.getDonorKey(jj);
+
+                            // FI adaptation (2026-12-07, tiinasav): see the check after the donor loop
+                            if (index >= keyCounter.get(MatchFeature.Final).get(jj))
+                                nKeysOutOfRange++;
+                            else if (jj == 0 && index >= 0 && index / keyCounter.get(MatchFeature.ChildAge01).get(0) > 0)
+                                donorChildAge01 = true;
+                            // FI adaptation (2026-12-17, tiinasav): disability in the regime 0 key (see the check after the donor loop)
+                            if (jj == 0 && index >= 0 && index < keyCounter.get(MatchFeature.Final).get(0)
+                                    && DonorTaxImputation.getCounterVal(MatchFeature.Disability, 0, index) > 0)
+                                donorDisability = true;
 
                             Triple<Integer, Integer, Integer> key =  Triple.of(systemYear, jj, index);
                             List<Integer> donors = taxdbReferences.get(key);
@@ -3092,6 +3115,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                             }
                         }
                     }
+                    if (donorChildAge01) nDonorsChildAge01++;   // FI adaptation (2026-12-07, tiinasav)
+                    if (donorDisability) nDonorsDisability++;   // FI adaptation (2026-12-17, tiinasav)
 
 
                     // collect data for populating MahalanobisDistance objects
@@ -3111,6 +3136,32 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                         dataDualIncomeChildcare = ArrayUtils.add(dataDualIncomeChildcare, datum);
                     }
                 }
+                // FI adaptation (2026-12-07, tiinasav): stop if the donor keys in the input database were computed with another
+                // value of DONOR_MATCH_CHILD_AGE_0_1 than the one now read from parameters.xlsx. With the switch off, keys of
+                // donors with a youngest child aged 0-2 fall outside the key range; with it on, at least one donor must have such a key
+                if (nKeysOutOfRange > 0 || (Parameters.DONOR_MATCH_CHILD_AGE_0_1 && nDonorsChildAge01 == 0))
+                    throw new RuntimeException("Donor keys in the input database do not match DONOR_MATCH_CHILD_AGE_0_1 = " +
+                            Parameters.DONOR_MATCH_CHILD_AGE_0_1 + " in parameters.xlsx. Rerun Setup with the current parameters.xlsx, or change the parameter back.");
+                if (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+                    System.out.println("Donor matching by age of youngest child (0 / 1-2 / 3+) is on: " + nDonorsChildAge01 + " of " + donorPool.size() + " donor units have a child aged 0-2");
+                // FI adaptation (2026-12-17, tiinasav): stop if the donor keys were computed with another value of
+                // DONOR_MATCH_DISABILITY than the one now read from parameters.xlsx. With the switch off, no donor may have
+                // disability in its key; with it on, at least one donor must have it (an input database built before
+                // 2026-12-17 has it for every donor with a disabled adult, whatever the switch)
+                if ((!Parameters.DONOR_MATCH_DISABILITY && nDonorsDisability > 0) || (Parameters.DONOR_MATCH_DISABILITY && nDonorsDisability == 0))
+                    throw new RuntimeException("Donor keys in the input database do not match DONOR_MATCH_DISABILITY = " +
+                            Parameters.DONOR_MATCH_DISABILITY + " in parameters.xlsx (" + nDonorsDisability + " donor units have disability in their key). " +
+                            "Rerun Setup with the current parameters.xlsx, or change the parameter back.");
+                if (Parameters.DONOR_MATCH_DISABILITY)
+                    System.out.println("Donor matching by disability is on: " + nDonorsDisability + " of " + donorPool.size() + " donor units have an adult with dlltsd = 1");
+
+                // FI adaptation (2026-12-10, tiinasav): stop with a clear message if no donor has a second income. The input data
+                // must have couples where both partners earn; an empty set means the second income was lost in the donor import
+                if (dataDualIncome.length == 0)
+                    throw new RuntimeException("No donor tax unit has a second income (SECOND_INCOME > 0.01 without childcare costs) in " +
+                            TaxDonorDataParser.getInputDatabasePath() + ". The EUROMOD donor files should have couples where both partners earn: " +
+                            "check the donor import (is the second income set to zero?) and rerun Setup.");
+
                 MahalanobisDistance mdDualIncome = new MahalanobisDistance(dataDualIncome);
             //    MahalanobisDistance mdChildcare = new MahalanobisDistance(dataChildcare);
             //    MahalanobisDistance mdDualIncomeChildcare = new MahalanobisDistance(dataDualIncomeChildcare);

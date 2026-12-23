@@ -1,0 +1,6 @@
+# StatFin 15b4 (Palkkarakenne): Palkansaajien ansiot palkattua tuntia kohden, koko maa, sektori yhteensä, 2024. Haettu 2026-10-02 Tilastokeskuksen PxWeb-rajapinnasta.
+# kans = kokonaisansio, sans = säännöllisen työajan ansio; euroa/tunti
+vuosi,sukupuoli,palkansaajia,kans_p10,kans_median,sans_p10,sans_median
+2024,Yhteensä,2353811,13.68,20.21,13.55,19.9
+2024,Miehet,1142739,14.09,21.6,13.91,21.16
+2024,Naiset,1211072,13.4,19.2,13.26,18.98

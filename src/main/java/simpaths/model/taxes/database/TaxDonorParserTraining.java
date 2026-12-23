@@ -26,7 +26,9 @@ import simpaths.model.enums.Country;
 public class TaxDonorParserTraining {
 
     // Static variables present in the training tax-donor CSV (subset of Parameters.DONOR_STATIC_VARIABLES).
-    // Excludes deh, drgn1 and lcs; the country-specific benefit-unit identifier is appended dynamically.
+    // Excludes deh and lcs, and reads no region column at all; the country-specific benefit-unit
+    // identifier is appended dynamically. The region column is country-specific (drgn1 / drgn2,
+    // see Country.getRegionVariableName()) and is used only by the main parser.
     public static final String[] DONOR_STATIC_VARIABLES_TRAINING = new String[]{
             "idhh",                    //id of household
             "idperson",                //id of person

@@ -28,6 +28,7 @@ public class MatchIndices {
     private int children;
     private int adults;
     private int age;
+    private int childAge01;   // FI adaptation (2026-12-07, tiinasav): MatchFeature.ChildAge01
 
 
     /**
@@ -150,6 +151,15 @@ public class MatchIndices {
         this.age = age;
     }
 
+    // FI adaptation (2026-12-07, tiinasav): MatchFeature.ChildAge01
+    public int getChildAge01() {
+        return childAge01;
+    }
+
+    public void setChildAge01(int childAge01) {
+        this.childAge01 = childAge01;
+    }
+
     public void set(MatchFeature feature, int val) {
         switch(feature) {
             case Age:
@@ -179,6 +189,9 @@ public class MatchIndices {
             case Childcare:
                 setChildcare(val);
                 break;
+            case ChildAge01:   // FI adaptation (2026-12-07, tiinasav)
+                setChildAge01(val);
+                break;
             default:
                 break;
         }
@@ -204,6 +217,8 @@ public class MatchIndices {
                 return String.valueOf(getDualIncome());
             case Childcare:
                 return String.valueOf(getChildcare());
+            case ChildAge01:   // FI adaptation (2026-12-07, tiinasav)
+                return String.valueOf(getChildAge01());
         }
         throw new RuntimeException("failed to identify feature for write");
     }

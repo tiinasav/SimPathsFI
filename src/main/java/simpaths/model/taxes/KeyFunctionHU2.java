@@ -53,11 +53,15 @@ public class KeyFunctionHU2 implements IKeyFunction {
      * @param dlltsdWoman disability status of woman
      * @param careProvision indicator that at least one member of household provides social care
      * @param originalIncomePerWeek original income per week of family (possibly negative)
+     * @param numberChildrenAged0 family members aged 0 (used only when Parameters.DONOR_MATCH_CHILD_AGE_0_1 is true)
+     * @param numberChildrenAged1To2 family members aged 1 or 2 (used only when Parameters.DONOR_MATCH_CHILD_AGE_0_1 is true)
      * @return Integer list of keys, ordered from most fine (0) to most coarse (2)
      */
+    // FI adaptation (2026-12-15, tiinasav): two new parameters at the end, numberChildrenAged0 and numberChildrenAged1To2
     public Integer[] evaluateKeys(int simYear, int priceYear, int age, Gender dgn, int numberMembersOver17, int numberChildrenUnder5, int numberChildren5To9,
                                   int numberChildren10To17, double hoursWorkedPerWeekMan, double hoursWorkedPerWeekWoman, int dlltsdMan, int dlltsdWoman,
-                                  int careProvision, double originalIncomePerWeek, double secondIncomePerWeek, double childcareCostPerWeek) {
+                                  int careProvision, double originalIncomePerWeek, double secondIncomePerWeek, double childcareCostPerWeek,
+                                  int numberChildrenAged0, int numberChildrenAged1To2) {
 
         // initialise working variables
         int spa = Parameters.getStatePensionAge(simYear, dgn);
@@ -194,7 +198,10 @@ public class KeyFunctionHU2 implements IKeyFunction {
 
         // long-term sick and disabled
         localMap = new HashMap<>();
-        if ((dlltsdMan > 0 || dlltsdWoman > 0) && !Parameters.flagSuppressSocialCareCosts) {
+        // FI adaptation (2026-12-17, tiinasav): disability is in the key exactly when Parameters.DONOR_MATCH_DISABILITY is true,
+        // at Setup and in the simulation alike (was !Parameters.flagSuppressSocialCareCosts, which is false at Setup and true
+        // in the simulation, so the donors had disability in their keys and the simulated benefit units did not)
+        if ((dlltsdMan > 0 || dlltsdWoman > 0) && Parameters.DONOR_MATCH_DISABILITY) {
             // one adult disabled and one able-bodied
             localMap.put(0,1);
             localMap.put(1,1);
@@ -308,6 +315,25 @@ public class KeyFunctionHU2 implements IKeyFunction {
             localMap.put(5,0);
         }
         units.put(MatchFeature.Childcare, localMap);
+
+        // FI adaptation (2026-12-15, tiinasav): age of the youngest child (Parameters.DONOR_MATCH_CHILD_AGE_0_1).
+        // Category 1 = youngest child aged 0 (parental leave), 2 = youngest child aged 1-2 (home care allowance), 0 = youngest
+        // child aged 3 or older, or no children, in regimes 0-4.
+        // Regime 5 ignores the feature, so the last fallback pool stays as large as before. As with the children
+        // feature, the category is 0 from state pension age on. With the switch off the category is always 0 and the
+        // keys are unchanged.
+        int childAge01 = 0;
+        if (Parameters.DONOR_MATCH_CHILD_AGE_0_1 && age < spa) {
+            childAge01 = (numberChildrenAged0 > 0) ? 1 : ((numberChildrenAged1To2 > 0) ? 2 : 0);
+        }
+        localMap = new HashMap<>();
+        localMap.put(0,childAge01);
+        localMap.put(1,childAge01);
+        localMap.put(2,childAge01);
+        localMap.put(3,childAge01);
+        localMap.put(4,childAge01);
+        localMap.put(5,0);
+        units.put(MatchFeature.ChildAge01, localMap);
 
         //------------------------------------------------------
         // compile results
@@ -435,12 +461,25 @@ public class KeyFunctionHU2 implements IKeyFunction {
             taxdbCounter.put(MatchFeature.Childcare,mapLocal);
             ptsLocal = new int[]{2,1,1,1,1,1};
 
+            // FI adaptation (2026-12-15, tiinasav): age of the youngest child (0, 1-2, 3 or older or none). Three categories in
+            // regimes 0-4 when Parameters.DONOR_MATCH_CHILD_AGE_0_1 is true, otherwise one category, which leaves the
+            // keys as they were
+            mapLocal = updateMap(mapLocal, ptsLocal);
+            taxdbCounter.put(MatchFeature.ChildAge01,mapLocal);
+            ptsLocal = (Parameters.DONOR_MATCH_CHILD_AGE_0_1) ? new int[]{3,3,3,3,3,1} : new int[]{1,1,1,1,1,1};
+
             // total size
             mapLocal = updateMap(mapLocal, ptsLocal);
             taxdbCounter.put(MatchFeature.Final,mapLocal);
 
             Parameters.setTaxdbCounter(taxdbCounter);
         }
+
+        // FI adaptation (2026-12-07, tiinasav): the counter is built once and cached in Parameters. Stop if it was built
+        // with another value of DONOR_MATCH_CHILD_AGE_0_1 than the current one (e.g. before parameters.xlsx was read)
+        int childAge01Categories = taxdbCounter.get(MatchFeature.Final).get(0) / taxdbCounter.get(MatchFeature.ChildAge01).get(0);
+        if (childAge01Categories != ((Parameters.DONOR_MATCH_CHILD_AGE_0_1) ? 3 : 1))
+            throw new RuntimeException("donor key counter does not match DONOR_MATCH_CHILD_AGE_0_1 = " + Parameters.DONOR_MATCH_CHILD_AGE_0_1);
 
         return taxdbCounter;
     }

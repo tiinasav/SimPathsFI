@@ -33,7 +33,7 @@ public class ComboBoxCountry extends JPanel implements ActionListener {
 	 * @param title
 	 *
 	 */
-	public ComboBoxCountry(String title) {
+	public ComboBoxCountry(String title, Country defaultCountry) {
 
 		super(new BorderLayout());
 
@@ -65,7 +65,7 @@ public class ComboBoxCountry extends JPanel implements ActionListener {
 			countryNames[i] = Country.values()[i].getCountryName();
 		}
 		JComboBox<String> countryList = new JComboBox<String>(countryNames);
-		countryList.setSelectedIndex(Country.EL.ordinal());
+		countryList.setSelectedIndex(defaultCountry.ordinal());
 		countryList.addActionListener(this);
 	
 		// set-up display for country flag

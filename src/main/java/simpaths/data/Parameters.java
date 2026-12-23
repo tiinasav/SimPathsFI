@@ -75,7 +75,9 @@ public class Parameters {
             "dct",                     //country
             "deh",                     //highest education level
             "dgn",                     //gender
-            "drgn1",                   //region (NUTS1)
+            // The region column is country-specific (drgn1 / drgn2) and is appended
+            // dynamically from Country.getRegionVariableName(), the same way as the
+            // country-specific benefit-unit identifier.
             "dwt",                     //household weight
             "les",                     //labour employment status + health status
             "lcs",                     //labour civil servant dummy indicator
@@ -190,6 +192,24 @@ public class Parameters {
     public static double KEY_FUNCTION_HU2_LO_INCOME = 140.0; // 33rd percentile observed in the EM data for 2018
     public static int KEY_FUNCTION_HU2_MID_AGE = 45;
     public static int KEY_FUNCTION_HU2_INCOME_REF_YEAR = 2018;
+    // FI adaptation (2026-12-15, tiinasav): DONOR_MATCH_CHILD_AGE_0_1 switches on an extra donor matching
+    // feature: the age class of the youngest child in the benefit unit (0, 1-2, 3 or older or none). Read from
+    // parameters.xlsx (row DONOR_MATCH_CHILD_AGE_0_1, 1 = on); false when the row is missing. The donor keys
+    // are stored in the input database at Setup, so Setup must be rerun whenever this value changes.
+    public static boolean DONOR_MATCH_CHILD_AGE_0_1 = false;
+    // FI adaptation (2026-12-17, tiinasav): DONOR_MATCH_DISABILITY puts long-term sickness or disability (at least one
+    // adult with dlltsd = 1, regimes 0-1) in the donor matching key. The same switch decides it at Setup (donors, from
+    // EUROMOD ddi) and in the simulation. Read from parameters.xlsx (row DONOR_MATCH_DISABILITY, 1 = on); false when the
+    // row is missing. The donor keys are stored in the input database at Setup, so Setup must be rerun whenever this
+    // value changes (SimPathsModel.populateTaxdbReferences stops with an error if the keys do not fit).
+    public static boolean DONOR_MATCH_DISABILITY = false;
+    // FI adaptation (2026-12-17, tiinasav): DONOR_MATCH_DIAGNOSTICS = 1 in parameters.xlsx writes donor_match_regimes.csv
+    // to the run's output folder. For every tax evaluation of each year (each labour option of each benefit unit), it counts
+    // the regime (0-5) at which a donor pool of at least 10 was found, both as matched and as it would have been without the
+    // youngest child feature (pool sizes summed over its categories), by youngest child category, disability (an adult with
+    // dlltsd = 1, whatever the value of DONOR_MATCH_DISABILITY), children under 5 and employment. The two regimes differ only
+    // with DONOR_MATCH_CHILD_AGE_0_1 = 1. false when the row is missing.
+    public static boolean DONOR_MATCH_DIAGNOSTICS = false;
     // Country-specific parameters which are handled without using excel input
     public static int maxAge;                    // maximum age possible in simulation; set in GUI menu
     public static int MIN_AGE_COHABITATION = 18;    // Min age a person can marry, i.e. form a partnership; used in process U1
@@ -301,7 +321,7 @@ public class Parameters {
     //public static int MAX_AGE_IN_EDUCATION;// = MAX_AGE;//30;			// Max age a person can stay in education	//Cannot set here, as MAX_AGE is not known yet.  Now set to MAX_AGE in buildObjects in Model class.
     //public static int MAX_AGE_MARRIAGE;// = MAX_AGE;//75;  			// Max age a person can marry		//Cannot set here, as MAX_AGE is not known yet.  Now set to MAX_AGE in buildObjects in Model class.
     private static int MIN_START_YEAR = 2011; //Minimum allowed starting point. Should correspond to the oldest initial population.
-    private static int MAX_START_YEAR = 2020; //Maximum allowed starting point. Should correspond to the most recent initial population.
+    private static int MAX_START_YEAR = 2023; //Maximum allowed starting point. Should correspond to the most recent initial population.
     public static int startYear;
     public static int endYear;
     private static int MIN_START_YEAR_TRAINING = 2011;
@@ -959,8 +979,8 @@ public class Parameters {
          * input/<COUNTRY>/parameters.xlsx, so keep that file updated when changing parameter defaults.
          */
 
-        countrySpecificParameters = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "parameters.xlsx"), "Parameters", 1);
-        ParametersLoader.setParametersFromMap(countrySpecificParameters);
+        // 2026-12-04 Tiina Sävilammi
+        loadCountrySpecificParameters(country);
 
         maxAge      = maxAgeModel;
         startYear   = startYearModel;
@@ -973,6 +993,10 @@ public class Parameters {
         populationInitialisationInputFileName = "population_initial_" + country;
         setCountryRegions(country);
         setEnableIntertemporalOptimisations(enableIntertemporalOptimisations);
+        // FI adaptation (2026-12-07, tiinasav): the intertemporal optimisation (Expectations) evaluates donor keys without the
+        // numbers of children aged 0 and 1-2, so it cannot be combined with DONOR_MATCH_CHILD_AGE_0_1
+        if (DONOR_MATCH_CHILD_AGE_0_1 && enableIntertemporalOptimisations)
+            throw new RuntimeException("DONOR_MATCH_CHILD_AGE_0_1 = 1 in parameters.xlsx cannot be combined with intertemporal optimisations; set it to 0");
         setProjectLiquidWealth();
         String countryString = country.toString();
         COUNTRY_STRING  = country.toString();
@@ -997,6 +1021,14 @@ public class Parameters {
         timeTrendStopsInE2a = timeTrendStopsE2a;
         flagFormalChildcare = projectFormalChildcare;
         flagSocialCare = projectSocialCare;
+        if (flagSocialCare) {
+            // Only load social_care_parameters.xlsx when the feature is actually
+            // requested - this file encodes England's Care Act 2014 means test
+            // (Minimum Income Guarantee, capital limits) and has not been
+            // adapted for every country, so countries that never enable
+            // projectSocialCare should not need this file to exist at all.
+            socialCarePolicy = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "social_care_parameters.xlsx"), "social care", 1);
+        }
         flagSuppressChildcareCosts = flagSuppressChildcareCosts1;
         flagSuppressSocialCareCosts = flagSuppressSocialCareCosts1;
         donorPoolAveraging = donorPoolAveraging1;
@@ -2034,7 +2066,11 @@ public class Parameters {
         rebaseIndexMap(TimeSeriesVariable.WageGrowth);
 
         // load year-specific fiscal policy parameters
-        socialCarePolicy = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "social_care_parameters.xlsx"), "social care", 1);
+        // Note: social_care_parameters.xlsx is now loaded conditionally in
+        // loadParameters(), only when flagSocialCare (projectSocialCare) is
+        // true - see there. It is not loaded here since this method runs
+        // before that flag is known (called from SimPathsStart before the
+        // model/GUI selection that sets projectSocialCare).
         partneredShare = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "alignment_targets_partnered_share.xlsx"), "partnered", 1);
         retiredShare = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "alignment_targets_retirement.xlsx"), "retirement", 1);
         disabledShare = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "alignment_targets_disability.xlsx"), "disability", 1);
@@ -2083,6 +2119,17 @@ public class Parameters {
                 rebaseIndexMap(TimeSeriesVariable.Inflation);
             }
         }
+    }
+
+    // FI adaptation (2026-09-14, tiinasav): the -Setup phase never calls loadParameters, so fixedRetireAge was
+    // still null when populateDonorTaxUnitTables asked getStatePensionAge for a state pension age - FI is the only
+    // country whose getStatePensionAge branch reads a map instead of hardcoded arithmetic, which is why only FI
+    // hit a NullPointerException there. This loads the same scenario_retirementAgeFixed.xlsx map that
+    // loadParameters loads, rather than hardcoding a retirement age into the setup path, to avoid reading same
+    // value from two locations. Mirrors loadTimeSeriesFactorForTaxDonor above.
+    public static void loadFixedRetirementAgeForTaxDonor(Country country) {
+
+        fixedRetireAge = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "scenario_retirementAgeFixed.xlsx"), "Retirement_age", 1);
     }
 
     private static void rebaseIndexMap(TimeSeriesVariable indexType) {
@@ -2697,8 +2744,21 @@ public static void putPrevOrNewTarget(int year, Object newTarget, TimeSeriesVari
             case "HU" -> countryString + "C";
             case "IT" -> countryString + "C";
             case "PL" -> countryString + "2";
+            // FI adaptation (2026-11-26, tiinasav): FI19 is the reference region used to detect the year and
+            // age range of the population projections. Without this case rgn is null, every lookup fails, and
+            // the bounds collapse to year 2011 and age 55.
+            case "FI" -> countryString + "19";
             default -> null;
         };
+
+        // FI adaptation (2026-11-26, tiinasav): stop with a clear error if the country has no reference region
+        // above. Otherwise the population projection bounds collapse silently to year 2011 and age 55, which
+        // distorts the scaling factor, the starting population and population alignment (found for FI before
+        // the FI case was added).
+        if (rgn == null && map == MapBounds.Population) {
+            throw new IllegalStateException("No reference region defined for country '" + countryString
+                    + "' in Parameters.setMapBounds(). Add a case for it to the region switch.");
+        }
 
         boolean searchBack = true;
         boolean searchForward = true;
@@ -2862,6 +2922,11 @@ public static void putPrevOrNewTarget(int year, Object newTarget, TimeSeriesVari
                     else if (year >= 2017 && year < 2021)   spa = 64;
                     else if (year >= 2021 )                 spa = 65;
                 }
+                break;
+
+            case "FI":                                      // Finland
+                // FI adaptation (2026-09-07, tiinasav): temporary - copies scenario_retirementAgeFixed.xlsx (via TimeSeriesVariable.FixedRetirementAge) until Java logic is refactored to read Excel directly.
+                spa = (int) getTimeSeriesValue(year, demMaleFlag.toString(), TimeSeriesVariable.FixedRetirementAge);
                 break;
 
             default:
@@ -3035,11 +3100,20 @@ public static void putPrevOrNewTarget(int year, Object newTarget, TimeSeriesVari
         return val;
     }
 
+    // 2026-12-04 Tiina Sävilammi
+    public static void loadCountrySpecificParameters(Country country) {
+        countrySpecificParameters = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "parameters.xlsx"), "Parameters", 1);
+        ParametersLoader.setParametersFromMap(countrySpecificParameters);
+    }
+
     public static void databaseSetup(Country country, boolean executeWithGui, int startYear) {
 
         // remove database file if it exists
         String filePath = "./input" + File.separator + "input.mv.db";
         safeDelete(filePath);
+
+        // 2026-12-04 Tiina Sävilammi
+        loadCountrySpecificParameters(country);
 
         // populate new database for starting data
         DataParser.databaseFromCSV(country, executeWithGui); // Initial database tables
@@ -3048,6 +3122,7 @@ public static void putPrevOrNewTarget(int year, Object newTarget, TimeSeriesVari
         String taxDonorInputFilename = "tax_donor_population_" + country;
         Parameters.setTaxDonorInputFileName(taxDonorInputFilename);
         Parameters.loadTimeSeriesFactorForTaxDonor(country);
+        Parameters.loadFixedRetirementAgeForTaxDonor(country);
         TaxDonorDataParser.constructAggregateTaxDonorPopulationCSVfile(country, executeWithGui);
         if (trainingFlag) {
             TaxDonorParserTraining.databaseFromCSV(country, startYear, executeWithGui); // Training-data variant: drops deh/drgn1/lcs, uses idhh as tuid

@@ -48,7 +48,7 @@ import simpaths.model.taxes.database.TaxDonorParserTraining;
 public class SimPathsStart implements ExperimentBuilder {
 
 	// default simulation parameters
-	private static Country country = Country.PL;
+	private static Country country = Country.FI;
 	private static int startYear = Parameters.getMaxStartYear();
 	private static int endYear = 2013;
 	private static int popSize = 30000;
@@ -118,8 +118,10 @@ public class SimPathsStart implements ExperimentBuilder {
 				country = Country.HU;
 			} else if (lastDatabaseCountryAndYear.keySet().stream().anyMatch(key -> key.toString().equals("MultiKey[PL]"))) {
 				country = Country.PL;
+			} else if (lastDatabaseCountryAndYear.keySet().stream().anyMatch(key -> key.toString().equals("MultiKey[FI]"))) {
+				country = Country.FI;
 			} else {
-				throw new IllegalArgumentException("Country not recognised in Excel file. Please select one of the available countries (EL, IT, HU, PL).");
+				throw new IllegalArgumentException("Country not recognised in Excel file. Please select one of the available countries (EL, IT, HU, PL, FI).");
 			}
 
 			// Set startYear from Excel
@@ -318,7 +320,7 @@ public class SimPathsStart implements ExperimentBuilder {
 	}
 
 	private static void resetCommandLineState() {
-		country = Country.PL;
+		country = Country.FI;
 		startYear = Parameters.getMaxStartYear();
 		endYear = 2013;
 		popSize = 30000;
@@ -531,6 +533,9 @@ public class SimPathsStart implements ExperimentBuilder {
 		String taxDonorInputFilename = "tax_donor_population_" + country;
 		Parameters.setTaxDonorInputFileName(taxDonorInputFilename);
 
+		// 2026-12-04 Tiina Sävilammi
+		Parameters.loadCountrySpecificParameters(country);
+
 		if (choices[0] || choices[1]) {
 			DataParser.databaseFromCSV(country, showGui); // Initial database tables
 		}
@@ -623,7 +628,7 @@ public class SimPathsStart implements ExperimentBuilder {
 	 */
 	private static void chooseCountryAndStartYear() {
 
-		ComboBoxCountry cbCountry = new ComboBoxCountry(null);
+		ComboBoxCountry cbCountry = new ComboBoxCountry(null, country);
 		ComboBoxYear cbStartYear = new ComboBoxYear(null);
 
 		JInternalFrame countryAndYearFrame = new JInternalFrame();

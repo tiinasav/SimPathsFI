@@ -5,6 +5,9 @@ import org.apache.commons.lang3.tuple.Triple;
 import simpaths.model.enums.UpratingCase;
 
 import java.util.*;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 
 import simpaths.data.Parameters;
 
@@ -25,6 +28,11 @@ public class DonorTaxImputation {
     /**
      * ATTRIBUTES
      */
+    // FI adaptation (2026-12-17, tiinasav): counts for Parameters.DONOR_MATCH_DIAGNOSTICS, indexed by youngest child
+    // category (0 = aged 3 or older, or none, 1 = aged 0, 2 = aged 1-2), disability (1 = an adult with dlltsd = 1, whatever
+    // the value of DONOR_MATCH_DISABILITY), children under 5 (0, 1, 2+), employment class (0-4), regime without and regime
+    // with the youngest child feature. Disability comes from the benefit unit, the others from the regime 0 key.
+    private static final long[][][][][][] regimeDiagnostics = new long[3][2][3][5][6][6];
     private DonorKeys keys;                // keys for donor matching
 
     // the match criterion is a 4-digit indicator of the type of match obtained
@@ -127,6 +135,8 @@ public class DonorTaxImputation {
         } else {
             matchCriterion = matchRegime * 100000 + Math.min(99, getPoolSize(candidatePool)) * 10;
         }
+        if (Parameters.DONOR_MATCH_DIAGNOSTICS)
+            recordRegimeDiagnostics(systemYear);   // FI adaptation (2026-12-07, tiinasav)
 
 
         //------------------------------------------------------------
@@ -207,7 +217,9 @@ public class DonorTaxImputation {
             } else {
                 ii = iiTarget;
             }
-            while (ii>=0 && ii<candidatePool.size()-1) {
+            // FI adaptation (2026-12-17, tiinasav): the search reaches the last donor of the pool (was size()-1, which left the
+            // donor with the highest original income in the pool out of the candidates)
+            while (ii>=0 && ii<candidatePool.size()) {
 
                 DonorTaxUnit candidate = Parameters.getDonorPool().get(candidatePool.get(ii));
                 double[] candidateVector = getCandidateMeasVector(candidate, flagSecondIncome, flagChildcareCost);
@@ -342,6 +354,72 @@ public class DonorTaxImputation {
         } else {
             return pool.size();
         }
+    }
+
+    // FI adaptation (2026-12-07, tiinasav): first regime with a donor pool of at least 10, as in evaluate() above (a pool
+    // of 50 is asked for first only to decide whether second income and childcare enter the distance measure). With
+    // pooledOverChildAge01, the pool sizes of all child aged 0 / 1-2 categories are summed, which gives the pool the same
+    // benefit unit would have had without the feature. If no regime reaches 10, evaluate() uses the last regime's pool.
+    private int findRegime(int systemYear, boolean pooledOverChildAge01) {
+        Map<MatchFeature, Map<Integer, Integer>> taxdbCounter = Parameters.getTaxdbCounter();
+        for (int ii=0; ii<Parameters.TAXDB_REGIMES; ii++) {
+            int key = keys.getKey(ii);
+            int poolSize;
+            if (pooledOverChildAge01) {
+                int step = taxdbCounter.get(MatchFeature.ChildAge01).get(ii);
+                int nCategories = taxdbCounter.get(MatchFeature.Final).get(ii) / step;
+                int base = key % step;
+                poolSize = 0;
+                for (int cc=0; cc<nCategories; cc++)
+                    poolSize += getPoolSize(Parameters.getTaxdbReferences().get(Triple.of(systemYear, ii, base + cc * step)));
+            } else {
+                poolSize = getPoolSize(Parameters.getTaxdbReferences().get(Triple.of(systemYear, ii, key)));
+            }
+            if (poolSize >= 10)
+                return ii;
+        }
+        return Parameters.TAXDB_REGIMES - 1;
+    }
+
+    // FI adaptation (2026-12-07, tiinasav): adds this evaluation to the counts of Parameters.DONOR_MATCH_DIAGNOSTICS
+    private void recordRegimeDiagnostics(int systemYear) {
+        int key0 = keys.getKey(0);
+        int childAge01 = getCounterVal(MatchFeature.ChildAge01, 0, key0);
+        int childrenUnder5 = getCounterVal(MatchFeature.Children, 0, key0) % 3;
+        int employment = getCounterVal(MatchFeature.Employment, 0, key0);
+        int disability = keys.isDisabledAdult() ? 1 : 0;   // FI adaptation (2026-12-17, tiinasav)
+        int regimeWithout = findRegime(systemYear, true);
+        int regimeWith = findRegime(systemYear, false);
+        synchronized (regimeDiagnostics) {
+            regimeDiagnostics[childAge01][disability][childrenUnder5][employment][regimeWithout][regimeWith]++;
+        }
+    }
+
+    // FI adaptation (2026-12-07, tiinasav): appends the year's counts of Parameters.DONOR_MATCH_DIAGNOSTICS to
+    // donor_match_regimes.csv in the output folder (rows with a count of 0 are left out) and resets the counts
+    public static void writeRegimeDiagnostics(int year, String outputFolder) {
+        File file = new File(outputFolder, "donor_match_regimes.csv");
+        boolean newFile = !file.exists();
+        synchronized (regimeDiagnostics) {
+            try (FileWriter writer = new FileWriter(file, true)) {
+                if (newFile)
+                    writer.write("year,child_age_0_1,disability,children_under5,employment,regime_without,regime_with,n\n");   // FI adaptation (2026-12-17, tiinasav): disability column
+                for (int aa=0; aa<3; aa++)
+                    for (int ff=0; ff<2; ff++)   // FI adaptation (2026-12-17, tiinasav): disability
+                        for (int bb=0; bb<3; bb++)
+                            for (int cc=0; cc<5; cc++)
+                                for (int dd=0; dd<6; dd++)
+                                    for (int ee=0; ee<6; ee++) {
+                                        long nn = regimeDiagnostics[aa][ff][bb][cc][dd][ee];
+                                        if (nn > 0)
+                                            writer.write(year + "," + aa + "," + ff + "," + bb + "," + cc + "," + dd + "," + ee + "," + nn + "\n");
+                                        regimeDiagnostics[aa][ff][bb][cc][dd][ee] = 0;
+                                    }
+            } catch (IOException ioe) {
+                throw new RuntimeException("failed to write donor matching diagnostics to " + file.getPath(), ioe);
+            }
+        }
+        System.out.println("Donor matching diagnostics for " + year + " written to " + file.getPath());
     }
 
     public static int getCounterVal(MatchFeature targetFeature, int regime, int index) {

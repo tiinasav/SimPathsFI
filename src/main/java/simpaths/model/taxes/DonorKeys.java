@@ -25,6 +25,9 @@ public class DonorKeys {
     private Double secondIncomePerWeek = null;
     private Double childcareCostPerWeek = null;
     private double randomDraw = -1.0;  // random innovation used to select candidate for imputation - initialised to -1.0 results in averaging over set of "preferred candidates"
+    // FI adaptation (2026-12-17, tiinasav): an adult with dlltsd > 0 in the benefit unit, for Parameters.DONOR_MATCH_DIAGNOSTICS
+    // (known whatever the value of Parameters.DONOR_MATCH_DISABILITY)
+    private boolean disabledAdult;
 
 
     /**
@@ -61,6 +64,7 @@ public class DonorKeys {
     public double getHoursWorkedPerWeekWoman() { return hoursWorkedPerWeekWoman; }
 
     public double getRandomDraw() { return randomDraw; }
+    public boolean isDisabledAdult() { return disabledAdult; }   // FI adaptation (2026-12-17, tiinasav)
     public boolean isLowIncome(int regime) {
         if (regime<0)
             throw new RuntimeException("attempt to retrieve low income identifier for null regime");
@@ -82,5 +86,6 @@ public class DonorKeys {
         lowIncome = function.isLowIncome(keys);
         hoursWorkedPerWeekMan = function.getHoursWorkedPerWeekMan();
         hoursWorkedPerWeekWoman = function.getHoursWorkedPerWeekWoman();
+        disabledAdult = function.getDlltsdMan() > 0 || function.getDlltsdWoman() > 0;   // FI adaptation (2026-12-17, tiinasav)
     }
 }

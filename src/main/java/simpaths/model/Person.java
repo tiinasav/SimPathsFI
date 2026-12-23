@@ -1356,7 +1356,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
 
     protected boolean inSchool(double probitAdjustment) {
-        // Documentation: diagram "SimPathsEU education module - MR2"
+        // Documentation: diagram "SimPathsFI education module - MR2"
 
         eduLeaveSchoolFlag = false;
 
@@ -2103,6 +2103,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         Dhh_owned_L1,
         Dag,
         Dag_sq,
+        Dag_c,							//Age centred on retirement-eligibility threshold (age_can_retire=50) - R1a/R1b only
+        Dag_c_sq,						//Square of Dag_c - R1a/R1b only; distinct from raw Dag_sq used by every other model
         Dag_knot17,
         Dag_knot23,
         Dag_knot26,
@@ -2123,6 +2125,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         Ded_Dcpst_Single,
         Ded_Dcpst_Single_L1,
         Ded_Dhe_VeryGood,
+        Ded_Dhe_Poor,
+        Ded_Dhe_Fair,
+        Ded_Dhe_Good,
+        Ded_Dhe_Excellent,
 
         Ded_Dhe_Fair_L1,
         Ded_Dhe_Good_L1,
@@ -2159,9 +2165,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         Deh_c4_Na_L1,
 
 
+        Dehsp_c4_Na_L1,					//Partner's education == Na at lag(1)
         Dehsp_c4_Low_L1,				//Partner's education == Low at lag(1)
         Dehsp_c4_Medium_L1,				//Partner's education == Medium at lag(1)
         Dehsp_c4_High_L1,
+        Ded_Dehsp_c4_Na_L1,
+        Ded_Dehsp_c4_Medium_L1,
+        Ded_Dehsp_c4_Low_L1,
 
         Dehf_c4_High,					//Father's education == High indicator
         Dehf_c4_Low,					//Father's education == Low indicator
@@ -2195,6 +2205,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         Dhe_VeryGood_L1,
         Dhe_Excellent_L1,
         Dhesp_L1, 						//Lag(1) of partner's health status
+        Ded_Dhesp_Fair_L1,
+        Ded_Dhesp_Good_L1,
         Dhesp_Poor_L1,
         Dhesp_Fair_L1,
         Dhesp_Good_L1,
@@ -2314,6 +2326,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         EL3,
         EL4,
         EL7,
+        // FI adaptation (2026-09-07, tiinasav): region dummies
+        FI1B,
+        FI1C,
+        FI1D,
         Y2011,
         Y2012,
         Y2013,
@@ -2454,6 +2470,16 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             case Dag_sq -> {
                 return (double) demAge * demAge;
             }
+            // FI adaptation (2026-09-10, tiinasav): Dag_c/Dag_c_sq give R1a/R1b's
+            // Stata-side age recentring (Dag_c = Dag - age_can_retire, age_can_retire=50)
+            // its own distinct name, avoiding collision with the raw Dag_sq used by
+            // every other model.
+            case Dag_c -> {
+                return (double) demAge - 50.0;
+            }
+            case Dag_c_sq -> {
+                return (demAge - 50.0) * (demAge - 50.0);
+            }
 
 
             case Dag_knot17 -> {
@@ -2542,6 +2568,18 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
             case Ded_Dhe_VeryGood -> {
                 return (Indicator.True.equals(eduSpellFlag) && Dhe.VeryGood.equals(getDhe())) ? 1.0 : 0.0;
+            }
+            case Ded_Dhe_Poor -> {
+                return (Indicator.True.equals(eduSpellFlag) && Dhe.Poor.equals(getDhe())) ? 1.0 : 0.0;
+            }
+            case Ded_Dhe_Fair -> {
+                return (Indicator.True.equals(eduSpellFlag) && Dhe.Fair.equals(getDhe())) ? 1.0 : 0.0;
+            }
+            case Ded_Dhe_Good -> {
+                return (Indicator.True.equals(eduSpellFlag) && Dhe.Good.equals(getDhe())) ? 1.0 : 0.0;
+            }
+            case Ded_Dhe_Excellent -> {
+                return (Indicator.True.equals(eduSpellFlag) && Dhe.Excellent.equals(getDhe())) ? 1.0 : 0.0;
             }
 
 
@@ -2667,6 +2705,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             case Dehmf_c4_Low -> {
                 return (checkHighestParentalEducationEquals(Education.Low)) ? 1.0 : 0.0;
             }
+            case Dehsp_c4_Na_L1 -> {
+                return (Education.NotAssigned.equals(eduDehspC4L1)) ? 1. : 0.;
+            }
             case Dehsp_c4_Medium_L1 -> {
                 return (Education.Medium.equals(eduDehspC4L1)) ? 1. : 0.;
             }
@@ -2675,6 +2716,15 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case Dehsp_c4_High_L1 -> {
                 return (Education.High.equals(eduDehspC4L1)) ? 1. : 0.;
+            }
+            case Ded_Dehsp_c4_Na_L1 -> {
+                return (Indicator.True.equals(eduSpellFlag) && Education.NotAssigned.equals(eduDehspC4L1)) ? 1. : 0.;
+            }
+            case Ded_Dehsp_c4_Medium_L1 -> {
+                return (Indicator.True.equals(eduSpellFlag) && Education.Medium.equals(eduDehspC4L1)) ? 1. : 0.;
+            }
+            case Ded_Dehsp_c4_Low_L1 -> {
+                return (Indicator.True.equals(eduSpellFlag) && Education.Low.equals(eduDehspC4L1)) ? 1. : 0.;
             }
 
             case Dnc_L1 -> {
@@ -2738,6 +2788,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case Dhesp_Poor_L1 -> {
                 return (Dhe.Poor.equals(healthPartnerSelfRatedL1)) ? 1. : 0.;
+            }
+            case Ded_Dhesp_Fair_L1 -> {
+                return (Indicator.True.equals(eduSpellFlag) && Dhe.Fair.equals(healthPartnerSelfRatedL1)) ? 1. : 0.;
+            }
+            case Ded_Dhesp_Good_L1 -> {
+                return (Indicator.True.equals(eduSpellFlag) && Dhe.Good.equals(healthPartnerSelfRatedL1)) ? 1. : 0.;
             }
             case Dhm -> {
                 return healthWbScore0to36;
@@ -3581,6 +3637,16 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case EL7 -> {
                 return Region.EL7.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            // Finland - FI adaptation (2026-09-07, tiinasav): region dummies
+            case FI1B -> {
+                return Region.FI1B.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case FI1C -> {
+                return Region.FI1C.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case FI1D -> {
+                return Region.FI1D.equals(getRegion()) ? 1.0 : 0.0;
             }
             // Regressors used in the Covid-19 labour market module below:
             case Dgn_Dag -> {

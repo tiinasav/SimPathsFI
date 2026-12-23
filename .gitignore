@@ -5,6 +5,9 @@
 # Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio, WebStorm and Rider
 # Reference: https://intellij-support.jetbrains.com/hc/en-us/articles/206544839
 
+#CS code files
+.vscode/
+
 # User-specific stuff
 .idea/**/workspace.xml
 .idea/**/tasks.xml
@@ -194,6 +197,8 @@ input/~$scenario_uprating_factor.xlsx
 /input/PL/InitialPopulations/*.csv
 /input/EL/EUROMODoutput/*.txt
 /input/EL/InitialPopulations/*.csv
+/input/FI/EUROMODoutput/*.txt
+/input/FI/InitialPopulations/*.csv
 /input/*/EUROMODoutput/training/.DS_Store
 /input/*/InitialPopulations/training/.DS_Store
 !/input/*/EUROMODoutput/training/*.txt
@@ -252,3 +257,10 @@ input/tax_donor_population_EL.csv
 # expected/README.md and expected_training/README.md for details.
 src/test/java/simpaths/integrationtest/expected/*.csv
 !src/test/java/simpaths/integrationtest/expected_training/*.csv
+
+__pycache__/
+
+# Local machine paths, never committed (2026-12-23): the filled-in copy of
+# input_processing/simpathsfi_paths_FI_TEMPLATE.do and R environment files
+simpathsfi_paths_FI.do
+.Renviron

@@ -633,9 +633,14 @@ public class Statistics2 {
                 health[ii] += person.getDheValue();
                 prDisa[ii] += (Indicator.True.equals(person.getDlltsd()))? 1.0: 0.0;
                 labInc[ii] += person.getEarningsWeekly();
-                if ((double)person.getLabourSupplyHoursWeekly() > Parameters.MIN_HOURS_FULL_TIME_EMPLOYED)
+                // FI adaptation (2026-10-12, tiinasav): >= as in Person.getHourlyWageRate and the
+                // Pt regressor, so that exactly MIN_HOURS_FULL_TIME_EMPLOYED hours counts as
+                // full-time (FI: 35 h, the lower bound of CATEGORY_FI_2). Was >.
+                if ((double)person.getLabourSupplyHoursWeekly() >= Parameters.MIN_HOURS_FULL_TIME_EMPLOYED)
                     workFT[ii] += 1.0;
-                else if ((double)person.getLabourSupplyHoursWeekly() > 1.0)
+                // FI adaptation (2026-10-12, tiinasav): > 0 (was > 1.0), so that 1 hour, the lower
+                // bound of CATEGORY_FI_1, counts as part-time rather than as not working.
+                else if ((double)person.getLabourSupplyHoursWeekly() > 0.0)
                     workPT[ii] += 1.0;
                 else {
                     workNn[ii] += 1.0;

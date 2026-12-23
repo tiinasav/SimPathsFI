@@ -22,6 +22,8 @@ public class KeyFunction {
     private Gender dgn;
     private int dlltsdMan = -1, dlltsdWoman = -1, careProvision = -1;
     private double hoursWorkedPerWeekMan, hoursWorkedPerWeekWoman, originalIncomePerWeek, secondIncomePerWeek, childcareCostPerWeek;
+    // FI adaptation (2026-12-15, tiinasav): children aged 0 and 1-2 for donor matching (Parameters.DONOR_MATCH_CHILD_AGE_0_1)
+    private int numberChildrenAged0 = 0, numberChildrenAged1To2 = 0;
 
     // define key function here - switchable
     private IKeyFunction keyFunction;
@@ -93,6 +95,20 @@ public class KeyFunction {
         this.dgn = dgn;
         this.childcareCostPerWeek = childcareCostPerWeek;
         this.secondIncomePerWeek = Math.max(0.0, Math.min(secondIncomePerWeek, originalIncomePerWeek - secondIncomePerWeek));
+    }
+    // FI adaptation (2026-12-15, tiinasav): as above, plus the numbers of children aged 0 and aged 1-2 for donor matching
+    // (Parameters.DONOR_MATCH_CHILD_AGE_0_1). The constructors without them set both to 0.
+    public KeyFunction(int simYear, int priceYear, int age, Gender dgn, int numberMembersOver17, int numberChildrenUnder5, int numberChildren5To9, int numberChildren10To17,
+                       double hoursWorkedPerWeekMan, double hoursWorkedPerWeekWoman, int dlltsdMan, int dlltsdWoman, int careProvision, double originalIncomePerWeek,
+                       double secondIncomePerWeek, double childcareCostPerWeek, int numberChildrenAged0, int numberChildrenAged1To2) {
+
+        this(simYear, priceYear, age, dgn, numberMembersOver17, numberChildrenUnder5, numberChildren5To9, numberChildren10To17,
+                hoursWorkedPerWeekMan, hoursWorkedPerWeekWoman, dlltsdMan, dlltsdWoman, careProvision, originalIncomePerWeek,
+                secondIncomePerWeek, childcareCostPerWeek);
+        if (numberChildrenAged0<0 || numberChildrenAged1To2<0 || numberChildrenAged0+numberChildrenAged1To2>numberChildrenUnder5)
+            throw new RuntimeException("Key function supplied odd number of children aged 0 or 1-2: " + numberChildrenAged0 + ", " + numberChildrenAged1To2);
+        this.numberChildrenAged0 = numberChildrenAged0;
+        this.numberChildrenAged1To2 = numberChildrenAged1To2;
     }
 
     /**
@@ -215,7 +231,8 @@ public class KeyFunction {
         }
         //return keyFunction.evaluateKeys(simYear, priceYear, age, numberMembersOver17, numberChildrenUnder5, numberChildren5To17, hoursWorkedPerWeekMan, hoursWorkedPerWeekWoman, dlltsdMan, dlltsdWoman, originalIncomePerWeek);
         return keyFunction.evaluateKeys(simYear, priceYear, age, dgn, numberMembersOver17, numberChildrenUnder5, numberChildren5To9, numberChildren10To17,
-                hoursWorkedPerWeekMan, hoursWorkedPerWeekWoman, dlltsdMan, dlltsdWoman, careProvision, originalIncomePerWeek, secondIncomePerWeek, childcareCostPerWeek);
+                hoursWorkedPerWeekMan, hoursWorkedPerWeekWoman, dlltsdMan, dlltsdWoman, careProvision, originalIncomePerWeek, secondIncomePerWeek, childcareCostPerWeek,
+                numberChildrenAged0, numberChildrenAged1To2);   // FI adaptation (2026-12-15, tiinasav): children aged 0 and 1-2 added
     }
 
     public boolean[] isLowIncome(Integer[] keys) {

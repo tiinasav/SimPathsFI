@@ -1,0 +1,8 @@
+# StatFin_Passiivi 13rq_2021 (Palkkarakenne 2021: kokonaisansiot palkattua tuntia kohden ammattiluokituksen, työnantajasektorin ja kokoaikaisuuden mukaan) ja 13rr_2021 (sama sukupuolen mukaan); ammattiluokka, työnantajasektori yhteensä. Haettu 2026-11-24 Tilastokeskuksen PxWeb-rajapinnasta (taulukot päivitetty 2023-03-10).
+# kans = kokonaisansio, euroa/tunti; ryhma: kaikki / kokoaikainen / osa-aikainen (13rq), miehet / naiset (13rr)
+vuosi,taulukko,ryhma,palkansaajia,kans_p10,kans_median,kans_keskiarvo
+2021,13rq,kaikki,1763211,13.19,18.88,21.63
+2021,13rq,kokoaikainen,1449236,13.86,19.70,22.48
+2021,13rq,osa-aikainen,313935,11.45,15.56,17.72
+2021,13rr,miehet,802430,14.00,20.77,23.79
+2021,13rr,naiset,960781,12.77,17.66,19.84

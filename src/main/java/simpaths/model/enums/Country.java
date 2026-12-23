@@ -2,10 +2,11 @@ package simpaths.model.enums;
 
 public enum Country {
 
-    EL("Greece", 7),
-    IT("Italy", 9),
-    HU("Hungary", 17),
-    PL("Poland", 18);
+    EL("Greece", 7, "drgn1"),
+    IT("Italy", 9, "drgn1"),
+    HU("Hungary", 17, "drgn1"),
+    PL("Poland", 18, "drgn1"),
+    FI("Finland", 4, "drgn2");
 	
 	//EUROMOD country codes for all EU countries
 //	Country	dct
@@ -40,11 +41,20 @@ public enum Country {
 	
 	private final String countryName;
 	private final int euromodCountryCode;		//The number that EUROMOD uses to represent a country (the variable 'dct')
+	// Region is read from the EUROMOD NUTS-level column (NUTS1 or NUTS2) that carries this country's Region
+	// values: drgn1 (NUTS1) for other currently implemented countries, drgn2 (NUTS2) for Finland.
+	private final String regionVariableName;
 	
-	private Country(String countryName, int euromodCountryCode)
+	private Country(String countryName, int euromodCountryCode, String regionVariableName)
     {
         this.countryName = countryName;
         this.euromodCountryCode = euromodCountryCode;
+        this.regionVariableName = regionVariableName;
+    }
+
+    public String getRegionVariableName()
+    {
+        return regionVariableName;
     }
 
     public String getCountryName()

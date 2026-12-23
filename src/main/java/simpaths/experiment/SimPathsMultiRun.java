@@ -85,9 +85,11 @@ public class SimPathsMultiRun extends MultiRun {
 			countryString = "Italy";
 		} else if (lastDatabaseCountryAndYear.keySet().stream().anyMatch(key -> key.toString().equals("MultiKey[PL]"))) {
 			countryString = "Poland";
+		} else if (lastDatabaseCountryAndYear.keySet().stream().anyMatch(key -> key.toString().equals("MultiKey[FI]"))) {
+			countryString = "Finland";
 		} else {
 			throw new IllegalArgumentException(
-					"Country not recognised. Restart the simulation and choose one of the available countries (EL, HU, IT, PL)."
+					"Country not recognised. Restart the simulation and choose one of the available countries (EL, HU, IT, PL, FI)."
 			);
 		}
 
