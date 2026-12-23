@@ -6,6 +6,14 @@ This public fork started on 23 December 2026. The entries 1–1056 on the earlie
 
 ---
 
+## 2026-12-23 (1075)
+
+**README: a Christmas greeting at the end of the notice at the top (user request 2026-12-23).**
+
+- The notice's first line now ends "… The update work continues in January 2027. Merry Christmas!"
+
+---
+
 ## 2026-12-23 (1074)
 
 **README and `CLAUDE.md`: the fork's branches as SimPathsEU's forking instructions leave them (user's question 2026-12-23).**
