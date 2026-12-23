@@ -731,6 +731,8 @@ on päätetty.
   englanti (`CLAUDE.md`, "Working Language and Style"). Muutosloki käännettiin jo ennen
   julkistamista (muutos 1072). Tammikuussa käännetään `FORK_MIGRATION.md`, `TODO.md`,
   `INPUT_PROCESSING.md`, `SIMPATHSEU_MODEL_GENERAL.md` ja `input_processing/labour_supply/README.md`.
+- **`CLAUDE.md`:n osio "Read-Only-Save Workaround" lyhennetään** (käyttäjän päätös 2026-12-23).
+  Säännöt ja koodiesimerkit jäävät. Tapausten pitkät kuvaukset lyhennetään.
 
 ---
 

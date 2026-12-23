@@ -6,6 +6,14 @@ This public fork started on 23 December 2026. The entries 1–1056 on the earlie
 
 ---
 
+## 2026-12-23 (1073)
+
+**Shortening `CLAUDE.md`'s section "Read-Only-Save Workaround" waits for January (user decision 2026-12-23).**
+
+- The task was added to the list of tasks after publication in `FORK_MIGRATION.md`. The rules and the code examples stay; the long descriptions of past incidents are shortened.
+
+---
+
 ## 2026-12-23 (1072)
 
 **The change log is now in English (user decision 2026-12-23).**
