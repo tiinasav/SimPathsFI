@@ -727,6 +727,10 @@ on päätetty.
 - **`input/FI/VERSIONS.md`** jätettiin pois alustavasta versiosta (käyttäjän päätös 2026-12-23).
   Kun regressiot on estimoitu uudelleen ja uudet Excelit tuodaan, rekisteri aloitetaan forkissa
   uudelleen (`CLAUDE.md`, "Deployed Input Excels"). Vanha rekisteri ja sen historia jäävät arkistoon.
+- **Suomenkieliset dokumentit englanniksi** (käyttäjän päätös 2026-12-23). Projektin työkieli on
+  englanti (`CLAUDE.md`, "Working Language and Style"). Muutosloki käännettiin jo ennen
+  julkistamista (muutos 1072). Tammikuussa käännetään `FORK_MIGRATION.md`, `TODO.md`,
+  `INPUT_PROCESSING.md`, `SIMPATHSEU_MODEL_GENERAL.md` ja `input_processing/labour_supply/README.md`.
 
 ---
 
