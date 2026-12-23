@@ -1356,7 +1356,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
 
     protected boolean inSchool(double probitAdjustment) {
-        // Documentation: diagram "SimPathsFI education module - MR2"
+        // Documentation: diagram "SimPathsEU education module - MR2"
 
         eduLeaveSchoolFlag = false;
 

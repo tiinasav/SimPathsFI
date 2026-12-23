@@ -255,7 +255,7 @@ When a branch is to be deleted, first check that it is fully contained in `main`
 
 ## Environment Topology: Windows Clone, Linux Mount, Build Mirror
 
-GitHub sync is not permitted on the Linux server for security reasons, so the repository reaches Linux by copy, never by `git`. Work lives in three places and changes flow one way:
+The Linux server has no GitHub access, so the repository reaches Linux by copy, never by `git`. Work lives in three places and changes flow one way:
 
 ```
 GitHub ──git──▶ Windows clone ──sync_to_linux.bat──▶ Linux network folder ──sync_fi_build.sh──▶ Linux build mirror
@@ -279,7 +279,7 @@ GitHub ──git──▶ Windows clone ──sync_to_linux.bat──▶ Linux n
 
 ### What may and may not be committed
 
-`.gitignore` already encodes the split, and it lines up with the security constraint:
+`.gitignore` already encodes the split, and it keeps the licensed data out of git:
 
 | Data | Path | Committed |
 |---|---|---|

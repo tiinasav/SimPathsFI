@@ -500,7 +500,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         yearlySchedule.addCollectionEvent(persons, Person.Processes.ConsiderRetirement, false);
 
         // EDUCATION MODULE
-        // Documentation: diagram "SimPathsFI education module - MR2"
+        // Documentation: diagram "SimPathsEU education module - MR2"
         // In School alignment — runs before InSchool decisions so the adjustment applies in the same year
         yearlySchedule.addEvent(this, Processes.InSchoolAlignment);
 

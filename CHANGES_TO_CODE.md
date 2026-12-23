@@ -6,6 +6,17 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1064)
+
+**Kaksi Java-kommenttia upstreamin muotoon, ja `CLAUDE.md` kuvaa Linux-palvelimen neutraalisti (käyttäjän päätökset 23.12.2026).**
+
+- `Person.java` (rivi 1359) ja `SimPathsModel.java` (rivi 503): `// Documentation: diagram "SimPathsFI education module - MR2"` on nyt `"SimPathsEU education module - MR2"` kuten upstreamissa. Kaavio on upstreamin dokumentaatiossa, ja yksityisen repon nimenvaihto oli muuttanut sen nimen (ks. 1063). Muutos koskee vain kommentteja.
+- `CLAUDE.md`, osio "Environment Topology": lause "GitHub sync is not permitted on the Linux server for security reasons" on nyt "The Linux server has no GitHub access". Vanha lause kertoi työnantajan tietoturvakäytännöstä. Osion kohta "the security constraint" on nyt "it keeps the licensed data out of git".
+- Jussista forkissa on vain etunimi (käyttäjän päätös: etunimi saa näkyä, sukunimi ei).
+- **Tarkistus:** Maven-build ja testit menevät läpi.
+
+---
+
 ## 2026-12-23 (1063)
 
 **Julkistamista edeltävät tarkistukset: nimenvaihdon sivuvaikutus palautettu `01_key_function_income_thresholds_from_EUROMOD_2018.do`:ssa.**
