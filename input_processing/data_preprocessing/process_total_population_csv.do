@@ -17,17 +17,12 @@ The first column is in format freq,unit,age,sex,geo. The next columns contain to
 
 
 * FI adaptation (2026-12-23, tiinasav): the folder of the two files is the
-* global path_totalpop_FI of simpathsfi_paths_FI.do, a local file outside the
-* repository (template input_processing/simpathsfi_paths_FI_TEMPLATE.do).
-capture findfile simpathsfi_paths_FI.do
-if _rc != 0 {
-    display as error "process_total_population_csv.do: simpathsfi_paths_FI.do not found on the ado-path."
-    display as error "Copy input_processing/simpathsfi_paths_FI_TEMPLATE.do to your Stata PERSONAL folder (see -sysdir-), name the copy simpathsfi_paths_FI.do and fill in your paths."
-    exit 601
-}
-run "`r(fn)'"
-if "${path_totalpop_FI}" == "" {
-    display as error "process_total_population_csv.do: global path_totalpop_FI is empty in simpathsfi_paths_FI.do."
+* global path_totalpop_FI, set under YOUR OWN PATHS in your own copy of
+* input_processing/00A_master_conditions_FI_template.do. Run that copy,
+* 00A_master_conditions_FI.do, first in the same Stata session.
+if "${path_totalpop_FI}" == "" | strpos("${path_totalpop_FI}", "/path/to/") > 0 {
+    display as error "process_total_population_csv.do: global path_totalpop_FI is empty or still has its example value (${path_totalpop_FI})."
+    display as error "Write your folder under YOUR OWN PATHS in 00A_master_conditions_FI.do (your copy of 00A_master_conditions_FI_template.do) and run it first, in this same Stata session."
     exit 198
 }
 

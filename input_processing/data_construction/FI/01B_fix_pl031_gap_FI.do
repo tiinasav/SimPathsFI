@@ -114,11 +114,11 @@ cap log close
 * csv_path in eusilcpanel_loop.do (data_preprocessing/) since this script
 * reads from the same source.
 * FI adaptation (2026-12-23, tiinasav): the path is the global
-* path_eusilc_csv_FI of simpathsfi_paths_FI.do (read by 00A), the same
+* path_eusilc_csv_FI (YOUR OWN PATHS in 00A), the same
 * global eusilcpanel_loop.do reads, so the two cannot differ.
 local csv_path "${path_eusilc_csv_FI}"
-if "`csv_path'" == "" {
-    display as error "01B_fix_pl031_gap_FI.do: global path_eusilc_csv_FI is empty. Set it in simpathsfi_paths_FI.do and run 00A_master_conditions_FI.do first."
+if "`csv_path'" == "" | strpos("`csv_path'", "/path/to/") > 0 {
+    display as error "01B_fix_pl031_gap_FI.do: global path_eusilc_csv_FI is empty or still has its example value. Set it under YOUR OWN PATHS in 00A_master_conditions_FI.do and run that file first."
     exit 198
 }
 

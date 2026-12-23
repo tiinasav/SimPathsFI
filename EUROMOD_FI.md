@@ -28,9 +28,9 @@ The result is 15 files, `fi_2011_std.txt` … `fi_2025_std.txt`. `input/FI/EUROM
 
 ### Your own paths
 
-The repository holds no machine-specific paths. Everyone sets their own once, outside the repository. README, ["Your own paths"](README.md#your-own-paths), lists every setting and what reads it.
+The repository holds no machine-specific paths. Everyone sets their own once, in files that are never committed. README, ["Your own paths"](README.md#your-own-paths), lists every setting and what reads it.
 
-- **Stata:** copy `input_processing/simpathsfi_paths_FI_TEMPLATE.do` to your Stata PERSONAL folder as `simpathsfi_paths_FI.do`, and fill in the paths. Type `sysdir` in Stata to see the folder; on Linux it is usually `~/ado/personal/`. `00A_master_conditions_FI.do`, `eusilcpanel_loop.do` and `process_total_population_csv.do` read it. The template says what each global is.
+- **Stata:** copy `input_processing/00A_master_conditions_FI_template.do` to `input_processing/00A_master_conditions_FI.do`, removing `_template` from the name of the copy, and replace the example paths under YOUR OWN PATHS at the top of the copy. Run the copy, never the template. The copy is never committed. `eusilcpanel_loop.do` and `process_total_population_csv.do` use the same globals, so run 00A first in the same Stata session. The template says what each global is.
 - **R:** put the environment variables in `~/.Renviron`. R reads this file when it starts, so restart R after a change. Use absolute paths.
 - **Python and the shell:** put the same variables in `~/.bashrc` (`export NAME=value`), or give the Python scripts the model folder as an argument (`--model-path`).
 

@@ -85,7 +85,7 @@ if "${last_data_year}"   == "" local missing_globals "`missing_globals' last_dat
 if "${base_price_year}"  == "" local missing_globals "`missing_globals' base_price_year"
 // FI adaptation (2026-12-04, tiinasav): ts_last_year (00A), see the header
 if "${ts_last_year}"     == "" local missing_globals "`missing_globals' ts_last_year"
-// FI adaptation (2026-12-23, tiinasav): path_repo_FI (simpathsfi_paths_FI.do, read by 00A)
+// FI adaptation (2026-12-23, tiinasav): path_repo_FI (YOUR OWN PATHS in 00A)
 if "${path_repo_FI}"     == "" local missing_globals "`missing_globals' path_repo_FI"
 
 if `"`missing_globals'"' != "" {
@@ -115,7 +115,7 @@ local base_year ${base_price_year}
 * this global for the full rationale (a mount-specific fileexists() issue
 * with ".." traversal, not a logic bug).
 * FI adaptation (2026-12-23, tiinasav): the repository folder comes from
-* path_repo_FI (simpathsfi_paths_FI.do), as in 00A.
+* path_repo_FI (YOUR OWN PATHS in 00A), as in 00A.
 global dir_input_cc "${path_repo_FI}/input/${country}"
 cap mkdir "$dir_input_cc"
 

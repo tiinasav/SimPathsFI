@@ -17,7 +17,8 @@ scripts were not in that version. We took them later from SimPathsEU `develop`, 
 **Where to find more detail:**
 - Every change in a Stata script is marked in the code with a comment:
   `// FI adaptation (date, author): ...`.
-- Settings are in one file: `input_processing/00A_master_conditions_FI.do`.
+- Settings are in one file: `input_processing/00A_master_conditions_FI_template.do`. Everyone runs their own copy of it,
+  `00A_master_conditions_FI.do`, which also holds their own paths (README, "Your own paths").
 - Every change, with its date, is in [CHANGES_TO_CODE.md](CHANGES_TO_CODE.md) (in Finnish).
 - The input files in use are listed in [input/FI/VERSIONS.md](input/FI/VERSIONS.md) (in Finnish).
 
@@ -266,7 +267,7 @@ and the starting populations from the EU-SILC panel.
 | `06_check_yearly_data_FI.do` | checks the yearly data |
 
 - Each script is based on the PL script with the same number in SimPathsEU commit `e36727f`.
-- So is the settings file `input_processing/00A_master_conditions_FI.do`. Its base is
+- So is the settings file `input_processing/00A_master_conditions_FI_template.do`. Its base is
   `00_master_conditions_PL.do`.
 - Most scripts have an HTML report, `0XB_..._summary_FI.do`.
 - The EU-SILC panel itself is built by `input_processing/data_preprocessing/eusilcpanel_loop.do`.

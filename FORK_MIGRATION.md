@@ -85,6 +85,13 @@ historian julkiseksi.
    skriptiä ei tarvitse muuttaa, nimeä nykyinen hakemisto esim.
    `C:\Users\<käyttäjä>\SimPathsFI-private-archive\` ja kloonaa uusi fork alkuperäiseen
    polkuun. Yksityinen arkisto ei tarvitse paikallista kloonia lainkaan.
+   - **00A:n oma kopio** (käyttäjän päätös 2026-12-23): forkissa on vain malli
+     `input_processing/00A_master_conditions_FI_template.do`. Linuxin verkkokansioon jää
+     yksityisestä reposta vanha `00A_master_conditions_FI.do`, koska `sync_to_linux.bat` ei
+     poista mitään. Korvaa se kopiolla mallista ja kirjoita omat polut kohtaan YOUR OWN PATHS.
+     Poista kopion nimestä `_template` ennen ajoa.
+   - Lisää `00A_master_conditions_FI.do` `sync_to_linux.bat`:n `/XF`-listaan. Muuten
+     Windowsin kloonissa mahdollisesti oleva kopio kirjoittaisi Linuxin kopion päälle.
 
 6. **Tuo FI-työ forkkiin** alla olevan periaatteen mukaan. FI:n tiedostot ovat tässä
    vaiheessa jo upstreamin kansiorakenteessa (ks. "Kansiorakenne: FI:n kansiot upstreamin
@@ -131,8 +138,8 @@ historian julkiseksi.
    - Sen jälkeen tehdään FI:n puolen sopeutukset (ks. "Upstreamin muutokset, joihin FI:n
      pitää sopeutua forkissa").
    - Vaihda forkin oletushaara yhdistettyyn haaraan ja päivitä README:n alun huomautus.
-   - Polkujen parametrisoinnin ajotesti, kun Stata on taas käytössä: `00A`, `eusilcpanel_loop.do`
-     ja yksi vuositiedosto paikallisen `simpathsfi_paths_FI.do`:n kanssa.
+   - Polkujen ajotesti, kun Stata on taas käytössä: 00A:n oma kopio (mallista
+     `00A_master_conditions_FI_template.do`) ja `eusilcpanel_loop.do`.
 
 7. **Siirrä Jussin haara `claude/dazzling-planck-i94vlj` forkkiin omana haaranaan**
    (käyttäjän päätös 2026-12-22). Haara on Jussin, joten kerro hänelle ennen siirtoa.
@@ -616,8 +623,10 @@ on päätetty.
   do-tiedostoa (80 EU-SILCin vuositiedostoa, `eusilcpanel_loop.do`,
   `process_total_population_csv.do`, 00A:n viisi polkua ym.), 8 markdown-tiedostoa, 4 R- ja
   2 Python-tiedostoa.
-  - Stata lukee polut paikallisesta tiedostosta `simpathsfi_paths_FI.do` Statan
-    PERSONAL-kansiossa. Repoon tuli sen malli `input_processing/simpathsfi_paths_FI_TEMPLATE.do`.
+  - Stata lukee polut 00A:n omasta kopiosta `00A_master_conditions_FI.do`, jota ei commitoida
+    (`.gitignore`). Repossa on malli `input_processing/00A_master_conditions_FI_template.do`
+    esimerkkipoluin (käyttäjän päätös 2026-12-23; aiemmin samana päivänä polut luettiin
+    Statan PERSONAL-kansion tiedostosta `simpathsfi_paths_FI.do`).
   - R ja Python lukevat polut ympäristömuuttujista (`EUROMOD_FI.md`, kohta 2).
   - Dokumenteissa polut ovat asetusten niminä (merkintätapa ja asetusten taulukko: README, "Your own paths").
   - Tarkistus: kun globaalien ja muuttujien tilalle sijoitetaan nykyiset arvot, jokainen

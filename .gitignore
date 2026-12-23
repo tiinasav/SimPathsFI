@@ -261,9 +261,10 @@ src/test/java/simpaths/integrationtest/expected/*.csv
 
 __pycache__/
 
-# Local machine paths, never committed (2026-12-23): the filled-in copy of
-# input_processing/simpathsfi_paths_FI_TEMPLATE.do and R environment files
-simpathsfi_paths_FI.do
+# Local machine paths, never committed (2026-12-23): each user's own copy of
+# input_processing/00A_master_conditions_FI_template.do, which holds their
+# paths, and R environment files
+/input_processing/00A_master_conditions_FI.do
 .Renviron
 
 # Output of the FI Stata pipeline, which is written inside the repository

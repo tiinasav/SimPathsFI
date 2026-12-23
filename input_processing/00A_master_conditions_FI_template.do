@@ -1,6 +1,7 @@
 /*******************************************************************************
 * PROJECT:             	SimPaths EU
-* DO-FILE NAME:        	00A_master_conditions_FI.do
+* DO-FILE NAME:        	00A_master_conditions_FI_template.do (your copy:
+* 						00A_master_conditions_FI.do)
 * DESCRIPTION:         	Sets out the assumptions and conditions imposed in the 
 * 						creation of the unique dataset and the if conditions 
 * 						imposed when estimating the processes for SimPaths.  
@@ -8,6 +9,19 @@
 * COUNTRY:              FI
 * AUTHORS: 				Tiina Sävilammi
 * LAST UPDATE:          December 2026 TS
+********************************************************************************
+* TEMPLATE - HOW TO USE (user decision 2026-12-23)
+*
+*   1. Copy this file to 00A_master_conditions_FI.do in the same folder:
+*      remove "_template" from the name of the copy, before you run it.
+*      Keep the template itself: git would see a renamed template as deleted.
+*   2. In the copy, replace the example paths under YOUR OWN PATHS (right
+*      below this header) with your own folders. Run the copy, never the
+*      template: the template stops with an error.
+*   3. The copy is in .gitignore and is never committed. The template is
+*      committed, so never write your own paths into it.
+*   4. The copy does not change when the template does. After a git pull
+*      that changes the template, copy it again and write your paths again.
 ********************************************************************************
 *   -----------------------------------------------------------------------
 *    Assumptions imposed to align the SILC data with simulation rules:
@@ -78,6 +92,47 @@
 
 
 /*******************************************************************************
+* YOUR OWN PATHS
+*******************************************************************************/
+
+* FI adaptation (2026-12-23, tiinasav): the machine-specific paths are set
+* here, in your own copy of this template (see HOW TO USE above). The values
+* below are examples: replace them in the copy. Use forward slashes, also on
+* Windows (e.g. C:/Users/<name>/SimPathsFI), and no slash at the end. R and
+* Python read the same folders from environment variables (README.md, "Your
+* own paths").
+
+* This repository's folder, the one that holds input/ and input_processing/.
+* 00A sets dir_work to <this folder>/input_processing and dir_input_cc to
+* <this folder>/input/<country>; 00C and 00D set dir_input_cc the same way.
+global path_repo_FI       "/path/to/SimPathsFI"
+
+* Working folder outside the repository (dir_ind, as in PL's master files).
+* The EU-SILC panel is built in its subfolder eusilc_panel:
+* eusilcpanel_loop.do writes MasterD/H/R/P.dta there, and 00A sets
+* dir_long_eusilc to it.
+global dir_ind            "/path/to/stata_work"
+
+* EU-SILC longitudinal release as delivered by Eurostat, with the CSV files
+* in <country>/<year>/. Read only: no script writes there.
+global path_eusilc_csv_FI "/path/to/EU-SILC_release"
+
+* Folder of Eurostat's population totals (demo_pjan).
+* process_total_population_csv.do reads
+* eurostat_totalpopulation_by_country.tsv there and saves
+* totalpopulation_2006_2024.dta there; eusilcpanel_loop.do reads the .dta.
+* A copy of the TSV is in the repository, in
+* input_processing/source_data_external/eurostat_total_population/.
+global path_totalpop_FI   "/path/to/total_population"
+
+* EUROMOD, for the labour supply pipeline (PL's global names). em_python: a
+* Python with the euromod package. em_models: the EUROMOD model folder, the
+* parent of XMLParam/. See EUROMOD_FI.md.
+global em_python          "/path/to/python"
+global em_models          "/path/to/EUROMOD_model"
+
+
+/*******************************************************************************
 * DEFINE DIRECTORIES
 *******************************************************************************/
 
@@ -122,28 +177,28 @@
 * user. Moved here so "run 00A first" actually sets everything the rest
 * of the pipeline needs, matching this section's own stated goal above.
 *
-* FI adaptation (2026-12-23, tiinasav): the machine-specific paths are no
-* longer written in this file. They are read from simpathsfi_paths_FI.do in
-* the Stata PERSONAL folder, outside the repository (template:
-* input_processing/simpathsfi_paths_FI_TEMPLATE.do), so the repository holds
-* no user's paths and anyone can run the scripts with their own. The file
-* sets path_repo_FI, dir_ind, path_eusilc_csv_FI, path_totalpop_FI,
-* em_python and em_models (see the register of globals set outside this
-* file, at the end). dir_work and
-* dir_input_cc below are built from path_repo_FI, still without "..".
-capture findfile simpathsfi_paths_FI.do
+* FI adaptation (2026-12-23, tiinasav): the machine-specific paths are set
+* under YOUR OWN PATHS at the top of this file, in each user's own copy of
+* 00A_master_conditions_FI_template.do (user decision 2026-12-23; until then
+* they came from a local file in the Stata PERSONAL folder). Stop with a
+* clear message if path_repo_FI does not lead to the repository, if the
+* copy does not exist (the template itself was run), or if dir_ind still
+* has its example value. dir_work and dir_input_cc below are built from
+* path_repo_FI, still without "..".
+capture confirm file "${path_repo_FI}/input_processing/00A_master_conditions_FI_template.do"
 if _rc != 0 {
-    display as error "00A_master_conditions_FI.do: simpathsfi_paths_FI.do not found on the ado-path."
-    display as error "Copy input_processing/simpathsfi_paths_FI_TEMPLATE.do to your Stata PERSONAL folder (see -sysdir-), name the copy simpathsfi_paths_FI.do and fill in your paths."
+    display as error "00A: path_repo_FI does not lead to the SimPathsFI repository: ${path_repo_FI}"
+    display as error "Copy input_processing/00A_master_conditions_FI_template.do to 00A_master_conditions_FI.do (remove _template from the name), write your own paths under YOUR OWN PATHS at the top of the copy, and run the copy."
     exit 601
 }
-run "`r(fn)'"
-local missing_paths ""
-foreach g in path_repo_FI dir_ind {
-    if "${`g'}" == "" local missing_paths "`missing_paths' `g'"
+capture confirm file "${path_repo_FI}/input_processing/00A_master_conditions_FI.do"
+if _rc != 0 {
+    display as error "00A: input_processing/00A_master_conditions_FI.do not found - run your own copy, not the template."
+    display as error "Copy 00A_master_conditions_FI_template.do to 00A_master_conditions_FI.do (remove _template from the name), write your own paths there, and run the copy."
+    exit 601
 }
-if "`missing_paths'" != "" {
-    display as error "00A_master_conditions_FI.do: path global(s) empty in simpathsfi_paths_FI.do:`missing_paths'"
+if "${dir_ind}" == "" | strpos("${dir_ind}", "/path/to/") > 0 {
+    display as error "00A: dir_ind is empty or still has the example value (${dir_ind}). Write your own folder under YOUR OWN PATHS at the top of this file."
     exit 198
 }
 global dir_work "${path_repo_FI}/input_processing"
@@ -168,8 +223,8 @@ global dir_log "$dir_work/log"
 global dir_graphs "$dir_work/graphs"
 
 * Individual
-* FI adaptation (2026-12-23, tiinasav): dir_ind is set in
-* simpathsfi_paths_FI.do, read at the top of this section.
+* FI adaptation (2026-12-23, tiinasav): dir_ind is set under YOUR OWN PATHS
+* at the top of this file.
 
 * Directory containing the 2005-2024 EU-SILC longitudinal panel
 * (MasterR/MasterP/MasterD/MasterH.dta), read by 02B_panel_summary_FI.do
@@ -245,7 +300,7 @@ global dir_input_data "$dir_work/data"
 * than deriving it via "..". Keep in sync with 00C/00D's own copies if this
 * path ever changes.
 * FI adaptation (2026-12-23, tiinasav): the repository folder comes from
-* path_repo_FI (simpathsfi_paths_FI.do), as in 00C and 00D.
+* path_repo_FI (YOUR OWN PATHS, at the top of this file), as in 00C and 00D.
 global dir_input_cc "${path_repo_FI}/input/${country}"
 
 * Scratch folder for input/FI/DoFilesTargets/01-05_*.do's own intermediate
@@ -1295,9 +1350,9 @@ global fi_hrs_cat_cutoffs "34 40"
 * shell out, read output file back" STRUCTURE PL's own do-files use is
 * unchanged - only the thing on the other end of `shell` is adapted to
 * what actually exists on this Linux server.
-* FI adaptation (2026-12-23, tiinasav): em_python is set in
-* simpathsfi_paths_FI.do (read under DEFINE DIRECTORIES): a Python with the
-* euromod package. FI master-elast.do stops if it is empty.
+* FI adaptation (2026-12-23, tiinasav): em_python is set under YOUR OWN
+* PATHS at the top of this file: a Python with the euromod package. FI
+* master-elast.do stops if it is empty.
 
 * Wrapper script this file's own shell call below invokes (see the note
 * above) - lives alongside the fetched PL labour_supply do-files rather
@@ -1320,9 +1375,9 @@ global em_script "$dir_work/labour_supply/run_euromod_fi.py"
 * section 3/4 (the JRC public model release, unzipped locally - NOT a
 * network path, see that file's own "purkka paikalliselle levylle, älä
 * verkkolevylle" note).
-* FI adaptation (2026-12-23, tiinasav): em_models is set in
-* simpathsfi_paths_FI.do (read under DEFINE DIRECTORIES), under PL's name, as
-* this block's names are. FI master-elast.do stops if it is empty.
+* FI adaptation (2026-12-23, tiinasav): em_models is set under YOUR OWN
+* PATHS at the top of this file, under PL's name, as this block's names
+* are. FI master-elast.do stops if it is empty.
 
 * file_input (PL: file_input, "PL_2019_b3"): EUROMOD FI input dataset the new pipeline starts from,
 * also the dataset name fi_run_euromod.ado passes to EUROMOD (the old
@@ -2277,12 +2332,6 @@ global don_fy_suffix "_fy"           // name of the full-year copy: file_input +
 *   lhw_rep_2_0 lhw_rep_2_1   (donors_fullyear_FI.do, only when FI
 *   master-elast.do has not set them in the session: the master's own
 *   formula, so the same value)
-* Local paths file simpathsfi_paths_FI.do (outside the repository, in the
-* Stata PERSONAL folder; template input_processing/simpathsfi_paths_FI_TEMPLATE.do),
-* read by this file, eusilcpanel_loop.do and process_total_population_csv.do
-* (FI adaptation 2026-12-23, tiinasav):
-*   path_repo_FI dir_ind path_eusilc_csv_FI path_totalpop_FI em_python
-*   em_models
 * Regression scripts (regression_estimates/FI):
 *   regions   (01-07 and 09, the same value "i.drgn1" in each)
 *   rt_start_reNN rt_secs_reNN   (run-time timers, NN = script number)

@@ -46,23 +46,18 @@
 *!   upid-based matching ever looks wrong for a given country/year.
 
 * NOTE (2026-12-23, tiinasav): the three paths of the configuration below
-* come from simpathsfi_paths_FI.do, a local file outside the repository
-* (template input_processing/simpathsfi_paths_FI_TEMPLATE.do), so the
-* repository holds no user's paths. out_path is the folder 00A reads as
-* dir_long_eusilc ($dir_ind/eusilc_panel), so the two cannot differ.
-capture findfile simpathsfi_paths_FI.do
-if _rc != 0 {
-    display as error "eusilcpanel_loop.do: simpathsfi_paths_FI.do not found on the ado-path."
-    display as error "Copy input_processing/simpathsfi_paths_FI_TEMPLATE.do to your Stata PERSONAL folder (see -sysdir-), name the copy simpathsfi_paths_FI.do and fill in your paths."
-    exit 601
-}
-run "`r(fn)'"
+* are globals set under YOUR OWN PATHS in your own copy of
+* input_processing/00A_master_conditions_FI_template.do. Run that copy,
+* 00A_master_conditions_FI.do, first in the same Stata session. out_path is
+* the folder 00A reads as dir_long_eusilc ($dir_ind/eusilc_panel), so the
+* two cannot differ.
 local missing_paths ""
 foreach g in path_eusilc_csv_FI dir_ind path_totalpop_FI {
-    if "${`g'}" == "" local missing_paths "`missing_paths' `g'"
+    if "${`g'}" == "" | strpos("${`g'}", "/path/to/") > 0 local missing_paths "`missing_paths' `g'"
 }
 if "`missing_paths'" != "" {
-    display as error "eusilcpanel_loop.do: path global(s) empty in simpathsfi_paths_FI.do:`missing_paths'"
+    display as error "eusilcpanel_loop.do: path global(s) empty or still example values:`missing_paths'"
+    display as error "Write your folders under YOUR OWN PATHS in 00A_master_conditions_FI.do (your copy of 00A_master_conditions_FI_template.do) and run it first, in this same Stata session."
     exit 198
 }
 
@@ -70,7 +65,7 @@ if "`missing_paths'" != "" {
 
 /* ============================================================
    CONFIGURATION - edit these before running
-   (the paths come from simpathsfi_paths_FI.do, see above)
+   (the paths are set in 00A_master_conditions_FI.do, see above)
    ============================================================ */
 
 local csv_path "${path_eusilc_csv_FI}" ;

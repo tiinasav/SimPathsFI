@@ -109,7 +109,7 @@ These were found while studying the effect of the start and end year parameters 
 - **No validation of the `-s`/`-e` parameters**: nothing prevents `endYear < startYear` (`SimPathsStart.java`, `SimPathsMultiRun.java`). If `startYear` is earlier than the oldest year in the database, the likely result is an unclear SQL error "table not found" instead of a clean error message.
 - **`Parameters.MIN_START_YEAR`/`MAX_START_YEAR`** (2011–2020 with real data, 2011–2023 with training data): if `startYear` exceeds `MAX_START_YEAR`, the model silently loads the population of the latest available year and rescales the money amounts. There is no error, but the user may not notice that the requested year was not actually loaded.
 - **End years of the alignment targets** (`Parameters.java`): `EMPLOYMENT_ALIGNMENT_END_YEAR=2023`, `IN_SCHOOL_ALIGNMENT_END_YEAR=2023`, `PARTNERSHIP_ALIGNMENT_END_YEAR=2023`, `FERTILITY_ALIGNMENT_END_YEAR=2040`. For simulated years after these, the employment, schooling and partnership alignments stop having an effect (the last correction factor is frozen). The model carries on with purely regression-based, uncalibrated results, without an error message.
-- **`Parameters.MIN_AGE_TO_LEAVE_EDUCATION = 16`** (and the corresponding Stata `age_leave_school`): one shared constant for all countries, with no country switch. In Finland almost everyone under 18 has in practice been a student since about 2005 (and by law since 2021). This constant must be decided and set for FI separately and kept in line with `age_leave_school` in `input_processing/00A_master_conditions_FI.do`, so that Java's hard age limit matches the sample on which the E1a/E1b/E2 regressions are estimated. A proposal to make the limit a yearly time series is in `TODO.md`.
+- **`Parameters.MIN_AGE_TO_LEAVE_EDUCATION = 16`** (and the corresponding Stata `age_leave_school`): one shared constant for all countries, with no country switch. In Finland almost everyone under 18 has in practice been a student since about 2005 (and by law since 2021). This constant must be decided and set for FI separately and kept in line with `age_leave_school` in `input_processing/00A_master_conditions_FI_template.do`, so that Java's hard age limit matches the sample on which the E1a/E1b/E2 regressions are estimated. A proposal to make the limit a yearly time series is in `TODO.md`.
 - **`yPensPersGrossMonth` is always hard-coded to zero** (`Person.java`, `updateNonLabourIncome()`, line 1607: `pensionIncLevel = 0.`) when `enableIntertemporalOptimisations=false` (the default). The AMOUNT of pension income is therefore not really modelled in an FI run at the moment; only the DECISION to retire (`labToRetire`, `considerRetirement()`/`retire()`, the R1a/R1b regression, lines 947–951) is. To be checked or implemented if the level of pension income is to be part of the simulation.
 
 ---
@@ -196,12 +196,19 @@ The model's input data (Finnish EU-SILC microdata, EUROMOD FI input data and out
 
 ### Your own paths
 
-The repository holds no machine-specific paths. Everyone sets their own once, outside the repository:
+The repository holds no machine-specific paths. Everyone sets their own once, in files that are never committed:
 
-- **Stata:** copy `input_processing/simpathsfi_paths_FI_TEMPLATE.do` to your Stata PERSONAL folder (type `sysdir` in Stata) as `simpathsfi_paths_FI.do`, and fill in your folders. `00A_master_conditions_FI.do` reads it, so every script run after 00A in the same Stata session has these globals. `eusilcpanel_loop.do` and `process_total_population_csv.do` read it too. 00A builds the folders inside the repository from `path_repo_FI` (`dir_data`, `dir_reg_out` and so on).
+- **Stata:** the repository holds `input_processing/00A_master_conditions_FI_template.do`, which has example paths. Before you run anything:
+  1. Copy it to `input_processing/00A_master_conditions_FI.do`: **remove `_template` from the name of the copy before you run it.** Keep the template itself, because git would see a renamed template as deleted.
+  2. In the copy, replace the example paths under **YOUR OWN PATHS**, at the top of the file, with your own folders.
+  3. Run the copy, never the template. The template stops with an error.
+
+  The copy is in `.gitignore`, so it is never committed. Never write your own paths into the template, because the template is committed. The copy does not change when the template does: after a `git pull` that changes the template, copy it again and write your paths again.
+
+  Every script run after 00A in the same Stata session has these globals, `eusilcpanel_loop.do` and `process_total_population_csv.do` included. 00A builds the folders inside the repository from `path_repo_FI` (`dir_data`, `dir_reg_out` and so on).
 - **R, Python and the shell:** environment variables, in `~/.Renviron` for R and in `~/.bashrc` for the shell. See [EUROMOD_FI.md](EUROMOD_FI.md), section 2.
 
-| Folder or program | Stata global | Environment variable | Read by |
+| Folder or program | Stata global (YOUR OWN PATHS in 00A) | Environment variable | Read by |
 |---|---|---|---|
 | This repository (holds `input/` and `input_processing/`) | `path_repo_FI` | `SIMPATHSFI_REPO` | 00A and the Stata scripts run after it; the R scripts in `tools/` and `ls_hours_donor_panel_compare_FI.R` |
 | Where SimPaths is built and run (holds `output/`); empty = the repository | – | `SIMPATHSFI_BUILD` | `tools/simpaths_run_diagnostics.R` |

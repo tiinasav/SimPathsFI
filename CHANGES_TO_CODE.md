@@ -6,6 +6,28 @@ Tämä julkinen fork alkoi 23.12.2026. Sitä edeltävän kehitystyön merkinnät
 
 ---
 
+## 2026-12-23 (1061)
+
+**00A on nyt malli `00A_master_conditions_FI_template.do`. Jokainen ajaa siitä tekemäänsä omaa kopiota, jossa ovat omat polut (käyttäjän päätös 23.12.2026).**
+
+- Repossa on `input_processing/00A_master_conditions_FI_template.do`. Sen alussa on uusi kohta YOUR OWN PATHS, jossa kuusi polkuglobaalia on esimerkkiarvoin (`/path/to/…`).
+- Käyttäjä kopioi mallin nimelle `00A_master_conditions_FI.do` ja kirjoittaa kopioon omat polkunsa. Kopion nimestä poistetaan `_template` ennen ajoa. Kopio on `.gitignore`ssa.
+  - Ohjeet ovat mallin otsikossa, README:n kohdassa "Your own paths", `EUROMOD_FI.md`:n kohdassa 2 ja `INPUT_PROCESSING.md`:ssä.
+  - Kopio ei päivity, kun malli muuttuu. `git pull`in jälkeen kopio tehdään uudelleen.
+- Polkuja ei enää lueta Statan PERSONAL-kansion tiedostosta `simpathsfi_paths_FI.do` (yksityisen arkiston merkintä 1056). Sen malli `simpathsfi_paths_FI_TEMPLATE.do` poistettiin.
+- 00A pysähtyy, jos:
+  - `path_repo_FI` ei vie repoon;
+  - omaa kopiota ei ole, eli malli ajettiin sellaisenaan;
+  - `dir_ind` on tyhjä tai yhä esimerkkiarvo.
+- `eusilcpanel_loop.do` ja `process_total_population_csv.do` saavat polut nyt 00A:n globaaleista, joten 00A:n kopio ajetaan ensin samassa istunnossa. Ne ja `01B_fix_pl031_gap_FI.do` pysähtyvät, jos polku puuttuu tai on yhä esimerkkiarvo.
+- Kommentit päivitettiin skripteihin 00C ja 00D.
+- Dokumentaatio: README, `EUROMOD_FI.md`, `INPUT_PROCESSING.md`, `CLAUDE.md` ja `FORK_MIGRATION.md`. Kun dokumentti antaa 00A:lle polun repossa, polku on nyt mallin (README, `CHANGES_FI_EU.md` kahdesti, työn tarjonnan README ja `source_data_external/partnership/README.md`). Pelkkä nimi `00A_master_conditions_FI.do` jäi ennalleen, koska oma kopio on sen niminen. Tammikuun vaiheisiin lisättiin:
+  - Linuxin verkkokansioon jäänyt yksityisen repon 00A korvataan kopiolla mallista;
+  - kopio lisätään `sync_to_linux.bat`:n `/XF`-listaan.
+- **Tarkistus:** `git check-ignore` jättää kopion pois ja ottaa mallin mukaan. Yksikään seurattu tiedosto ei osu sääntöihin. Dokumenttien linkit toimivat. Ei ajettu Statalla.
+
+---
+
 ## 2026-12-23 (1060)
 
 **`FI master-elast.do`: tunnistetesti ajetaan vain, jos sen tiedosto on olemassa (käyttäjän pyyntö 23.12.2026).**
